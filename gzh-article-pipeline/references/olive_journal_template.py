@@ -67,7 +67,7 @@ def image_card(img_path_or_name, caption, images_base=None):
     return f'''<section style="margin-top:24px;">
   <figure style="font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,sans-serif;margin:0;">
     <section style="border-radius:6px;overflow:hidden;border:1px solid #bfc1b7;display:block;">
-      <span leaf=""><img src="{full_path}" alt="{caption}" style="max-width:100%;height:auto;display:block;margin:0 auto;"></span>
+      <span leaf=""><img src="{full_path}" alt="" style="max-width:100%;height:auto;display:block;margin:0 auto;"></span>
     </section>
     <figcaption style="font-size:13px;line-height:1.7;color:#65675e;text-align:center;margin-top:10px;"><span leaf="">— {caption} —</span></figcaption>
   </figure>
@@ -158,7 +158,7 @@ def header_meta(*args, **kwargs):
     """
     return ""
 
-def github_portal_card(github_url, online_mirror=None, stars="100,000+", forks="10,000+", maintainers="1,000+"):
+def github_portal_card(github_url, online_mirror=None, stars="100,000+", forks="10,000+", maintainers="1,000+", tip="源码和各系统安装包都放在发布页里，按自己电脑或手机版本挑对应的下载。"):
     """
     文末高质感 GitHub 传送门卡片
     """
@@ -169,8 +169,8 @@ def github_portal_card(github_url, online_mirror=None, stars="100,000+", forks="
     <p style="margin:2px 0 0;font-size:13px;font-weight:700;color:#2e6cc4;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;"><span leaf="">{online_mirror}</span></p>
   </section>'''
     return f'''<section style="margin-top:36px;padding:20px 20px;background:#fdfdf8;border-radius:8px;border:1.5px solid #23251d;text-align:center;font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,sans-serif;">
-  <p style="margin:0 0 8px;font-size:16px;font-weight:800;color:#23251d;"><span leaf="">🚀 开源项目传送门</span></p>
-  <p style="margin:0 0 14px;font-size:12px;line-height:1.6;color:#65675e;"><span leaf="">项目完全开源免费，建议每位开发者立即收藏，随时随地查阅最新动态！</span></p>
+  <p style="margin:0 0 8px;font-size:16px;font-weight:800;color:#23251d;"><span leaf="">软件仓库与下载页面</span></p>
+  <p style="margin:0 0 14px;font-size:12px;line-height:1.6;color:#65675e;"><span leaf="">{tip}</span></p>
   <section style="background:#eeefe9;padding:10px 14px;border-radius:6px;border:1px dashed #bfc1b7;text-align:left;">
     <p style="margin:0;font-size:11px;color:#65675e;font-weight:600;"><span leaf="">GitHub 官方开源地址：</span></p>
     <p style="margin:2px 0 0;font-size:13px;font-weight:700;color:#2e6cc4;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;"><span leaf="">{github_url}</span></p>
@@ -215,7 +215,7 @@ def mp_profile_card(
 
 def outro_follow_card(
     author="奇点造物所",
-    tagline="深度拆解前沿 AI 智能体技术与开源前沿神作，让技术为每一个人所用。<br>如果觉得本文有启发，欢迎点赞、在看、转发与评论！",
+    tagline="平时主要分享自己实测过的免费电脑软件和开源工具，觉得有用可以点卡片关注。",
     include_mp_profile=True,
 ):
     """

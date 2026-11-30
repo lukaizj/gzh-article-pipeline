@@ -402,8 +402,26 @@ def run_validation(path: Path, title: str, min_cjk: int, max_cjk: int) -> Dict:
             struct_warns.append("正文末尾未检测到 <mp-common-profile> 公众号名片（推送脚本可自动补全）")
     if first3_cjk > 190:
         struct_warns.append(f"前三段总字数 {first3_cjk} 字偏长，建议控制在 190 字内只做痛点与悬念钩子")
-    if re.search(r"https?://|github\.com", first3_text, re.I):
-        struct_warns.append("前 3 段直接暴露网址或仓库链接，易致读者收藏即退出拉低完读率（请移至中后段/传送门）")
+    if re.search(r"https?://|github\.com|仓库\s*[：:]?\s*[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+", first3_text, re.I):
+        struct_warns.append("前 3 段直接暴露网址或仓库路径，易致读者收藏即退出拉低完读率（请移至中后段/传送门）")
+    if parsed["is_html"]:
+        first_part_pos = raw.find("PART 01")
+        if first_part_pos > 0 and "background:#1e1f23" in raw[:first_part_pos]:
+            struct_warns.append("PART 01 前置入了深色导读剧透框(editors_note)，易致读者15秒集齐答案退出，建议改为悬念钩子并移至中后段")
+        for qb in re.findall(r"border-left:4px solid[^<]*>(.*?)</section>\s*</section>", raw, flags=re.S):
+            qcjk = count_cjk(re.sub(r"<[^>]+>", "", qb))
+            if qcjk > 110:
+                struct_warns.append(f"引用/避坑卡片单块 {qcjk} 字偏厚，建议拆为 2 句短提示防手机端阅读疲劳")
+                break
+        portal_pos = raw.find("开源项目传送门")
+        follow_pos = raw.find("欢迎关注「")
+        if portal_pos > 0 and follow_pos > portal_pos:
+            stars_pos = raw.find("Stars", portal_pos)
+            card_end = raw.find("</section>", stars_pos) if stars_pos > 0 else portal_pos
+            after_portal = raw[card_end + len("</section>"):follow_pos] if card_end > 0 else ""
+            after_cjk = count_cjk(re.sub(r"<[^>]+>", "", after_portal))
+            if after_cjk < 15:
+                struct_warns.append("GitHub传送门后紧接关注卡片、缺少 1 句收尾正文，易致读者记下地址后提前关屏掉完读率")
     if parsed["table_count"] > 2:
         struct_warns.append(f"表格数量为 {parsed['table_count']} 张，建议控制在 1~2 张以内")
     st_status = "fail" if struct_fails else ("warning" if struct_warns else "pass")

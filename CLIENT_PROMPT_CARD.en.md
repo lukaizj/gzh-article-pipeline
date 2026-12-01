@@ -30,11 +30,14 @@ When you already wrote notes in Notion, Feishu, or Markdown and want inline WeCh
 
 ---
 
-## Scenario 4: Little Green Book (`newspic`) Safe-Crop Push
-When publishing an image-first WeChat `newspic` post:
+## Scenario 4: Hot-Search `newspic` Ideation & 4K High-CTR Push
+When picking trending Little Green Book topics or publishing a WeChat `newspic` post:
 
-> 🗣️ **Say to your AI**:
-> “Use the `upload_newspic` workflow to publish a Little Green Book post about `[topic]`. Keep the title within 20 characters, wrap the visual in the center safe zone, and verify the rendered `203×270` card after pushing to the Draft Box.”
+> 🗣️ **Say to your AI (Topic Mining)**:
+> “Cross-search trending topics across major platforms and pick 5 high-CTR `newspic` ideas with risk notes in a numbered table.”
+>
+> 🗣️ **Say to your AI (Render & Push)**:
+> “Use the `upload_newspic` workflow to publish a Little Green Book post about `[topic]`. Keep the title within 20 characters, build a 4K `3:4` high-contrast cover using real photos/screenshots (without repeating the title), auto-finalize in Chrome Web Editor, and verify the live `cdn_3_4_url` image.”
 
 ---
 

@@ -18,8 +18,8 @@
 </p>
 
 <p align="center">
-  <b>End-to-End WeChat Official Account Pipeline: Topic Gating, `21:9` Covers, 9-Point QA, Draft Push & Analytics</b><br>
-  <sub>Refined from ~180 published articles on "奇点造物所". Built for Codex, Antigravity, and Claude Code.</sub>
+  <b>Dual-Track WeChat Official Account Pipeline: Hot-Search Mining, Story/`3:4` 4K Visuals, 9-Point QA, Draft Push & Analytics</b><br>
+  <sub>Refined from ~200 published posts (Long-Form + Little Green Book `newspic`) on "奇点造物所". Built for Codex, Antigravity, and Claude Code.</sub>
 </p>
 
 <p align="center">
@@ -44,12 +44,12 @@ Real articles generated end-to-end by this pipeline and pushed into the WeChat M
 
 ## Features
 
-- **Dual-High Topic & Title Gate**: Verifies repo liveliness before drafting, prioritizes high-eCPM verticals, and enforces `<= 26` char jargon-free titles (`< 75/100` rejected).
+- **3-Mode Topic & Title Gate (New Mode C Hot-Search Engine)**: Supports Auto-Mining, URL-to-Draft, and **Cross-Platform Hot-Search Selection for `newspic`**. Checks repo liveliness, targets high-eCPM verticals, prevents same-day topic duplication, and enforces `<= 26` char long-form titles (`< 75/100` rejected) and `<= 20` char `newspic` titles.
 - **De-AI Human-Voice Writing**: Eliminates RLHF synonym cycling, fake colloquial crutches, and robotic report templates with natural diary-style flow while preserving crisp `01/02/03` Olive Journal mobile scannability.
-- **Anti-Spoiler Flow & 9-Point QA**: Holds repo names/links out of the first 250 chars to protect completion rates, enforces `950~1300` CJK short paragraphs, strips duplicate `alt` copy-paste captions, and runs `validate_article.py`.
+- **Anti-Spoiler Flow & 9-Point QA**: Holds repo names/links out of the first 250 chars to protect completion rates, enforces `950~1300` CJK short paragraphs, strips duplicate `alt` captions, and scans both titles and body in `validate_article.py` (blocking urgent clickbait phrases like `速看/马上删`).
 - **Story `21:9` Covers & `429` Failover**: Alternates distinct-lit action scenes per post (`8–10%` balanced top headroom, zero bottom cutoff) and seamlessly fails over to local Chrome Gemini Web on API `429` quota errors.
-- **Draft & `newspic` Full-Bleed 3:4 Push**: Outputs pure inline HTML to WeChat CDN (`--update-draft` supported); `upload_newspic.py` enforces `<= 20` char titles, true `3:4` full-bleed portrait covers, and Chrome Web Editor finalization so `cdn_3_4_url` never crops the headline.
-- **Keyless Backend Analytics**: No `appid`/`appsecret` needed—`pull_and_analyze_mp.py` reuses your signed-in Chrome session to pull completion & recommendation channel splits.
+- **High-CTR `3:4` 4K `newspic` Engine & Chrome Finalize**: Drops low-contrast fine-type magazine covers that blur in mobile thumbnails in favor of **real photos/official screenshots + bold punchy hooks + title-complementary covers** rendered at 4K (`3240×4320`); `upload_newspic.py` auto-triggers Chrome Web Editor draft-save so WeChat activates full `cdn_3_4_url` without cropping.
+- **Keyless Backend Analytics**: No `appid`/`appsecret` needed—`pull_and_analyze_mp.py` reuses your signed-in Chrome session to pull completion, recommendation splits, and Ad RPM (`eCPM`).
 
 <details>
 <summary><strong>Expand: Architecture Diagrams, Module Breakdown & Empirical Insights (~180 Articles)</strong></summary>
@@ -77,10 +77,11 @@ Real articles generated end-to-end by this pipeline and pushed into the WeChat M
 
 > Note: "Web Pro 自动接管" in diagram 02 refers to failing over to your signed-in Chrome Gemini Web session on macOS.
 
-**3 Empirical Rules from ~180 Published Articles:**
+**4 Empirical Rules from ~200 Published Posts:**
 1. **Sequential Gate Funnel**: WeChat algorithms evaluate `0–30m` public CTR ➔ `30–120m` completion rate ➔ `2–24h` share rate in strict order.
 2. **High Shares ≠ Distribution**: A 2,600-char router guide hit a `25.96%` share rate but `0.0%` recommendation traffic because jargon hurt CTR and length tanked completion (`< 20%`).
 3. **Dual-High eCPM × CTR**: Prioritize high-RPM verticals (office, finance, knowledge) wrapped in everyday, zero-jargon action hooks.
+4. **High `newspic` Completion & No Same-Day Collisions**: Controlled side-by-side tests show `newspic` cards achieve up to 2.5× higher completion (`84.9%` vs `33.6%`) than long-form posts on the same topic, while repeating the same topic on the same day kills clicks. Always run independent hot-search topics for `16:00–18:00` `newspic` posts.
 
 </details>
 
@@ -90,9 +91,10 @@ Real articles generated end-to-end by this pipeline and pushed into the WeChat M
 
 | Use Case | Prompt / CLI Command | What It Does |
 | :--- | :--- | :--- |
-| **Ideation** | `Pick 3 WeChat article topics for today` | Suggests 3 high-fit topics calibrated to past data |
+| **Ideation** | `Pick 3 WeChat article topics for today` | Suggests 3 high-fit long-form topics calibrated to past data |
+| **Hot-Search `newspic`** | `Cross-search trending topics and pick 5 high-CTR newspic ideas` | Fetches multi-platform live trends, filters risks, outputs numbered picks |
 | **URL to Draft** | `Use gzh-article-pipeline to write: <URL>` | Verifies repo, drafts, illustrates, runs QA, pushes draft |
-| **Little Green Book** | `Use gzh-article-pipeline to create a newspic post: <topic>` | `<= 20` char title, safe-zone crop, `203×270` check |
+| **Little Green Book** | `Use gzh-article-pipeline to create a newspic post: <topic>` | Real-evidence 4K `3:4` high-CTR cover, `<= 20` char title, Chrome `cdn_3_4_url` check |
 | **Offline QA** | `python3 gzh-article-pipeline/scripts/validate_article.py --input article.html --title "Title"` | Zero-key 9-point check & title scoring |
 | **Analytics** | `python3 wechat-content-analysis/scripts/pull_and_analyze_mp.py --limit 30` | Pulls traffic split from signed-in Chrome `mp.weixin.qq.com` |
 

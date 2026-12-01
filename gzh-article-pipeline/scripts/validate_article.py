@@ -83,6 +83,7 @@ COMPLIANCE_REDLINES = [
     (r"(QQ音乐|腾讯视频).{0,12}(VIP|SVIP|破解|白嫖)", "禁止触碰腾讯系 VIP 白嫖版权红线"),
     (r"(?<!不用装)(?<!不装)(?<!拒绝)(?<!远离)(?<!非)(?<!不是)(微信群控|微信外挂|微信协议破解)", "禁止触碰微信生态外挂红线"),
     (r"(全网最全|绝对第一|永久破解|100%有效)", "避免广告法极限/绝对化用词"),
+    (r"(速看|马上删|再不看就没了|即将删除|惊呆了|吓尿了)", "禁止营销号紧急诱导恐吓词"),
 ]
 ENGLISH_RISKY_WORDS = ["crack", "keygen", "pirate", "warez"]
 
@@ -355,8 +356,9 @@ def run_validation(path: Path, title: str, min_cjk: int, max_cjk: int) -> Dict:
     for w in HARD_BANNED_WORDS:
         if w in raw:
             comp_hard.append(f"触发绝对死刑词: {w}")
+    scan_target = f"{effective_title}\n{plain}"
     for pat, msg in COMPLIANCE_REDLINES:
-        if re.search(pat, plain):
+        if re.search(pat, scan_target):
             comp_warn.append(msg)
     for ew in ENGLISH_RISKY_WORDS:
         if re.search(rf"(?<![a-zA-Z]){ew}(?![a-zA-Z])", plain, re.I):

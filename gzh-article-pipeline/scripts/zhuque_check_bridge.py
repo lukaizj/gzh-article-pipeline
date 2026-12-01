@@ -160,7 +160,7 @@ def execute_js(win_id, tab_idx, js_code):
     return False, out[len("ERROR:::"):].strip()
 
 
-def check_text_via_zhuque(text, min_human=60.0, max_ai=10.0, timeout=90):
+def check_text_via_zhuque(text, min_human=50.0, max_ai=10.0, timeout=90):
     if not text or len(text.strip()) < 100:
         raise ValueError(f"待检测文本过短（{len(text.strip())} 字），至少需要 100 字以上正文。")
 
@@ -324,7 +324,7 @@ def main():
     parser = argparse.ArgumentParser(description="腾讯朱雀 AI 检测自动化门禁脚本（复用本机 Chrome 会话）")
     parser.add_argument("--input", help="待检测的文章路径（支持 .html / .md / .txt，自动剥离表格图注与卡片）")
     parser.add_argument("--text", help="直接传入待检测纯文本")
-    parser.add_argument("--min-human", type=float, default=60.0, help="人工特征最低通过百分比（默认 60.0）")
+    parser.add_argument("--min-human", type=float, default=50.0, help="人工特征最低通过百分比（默认 50.0，避免为追高分牺牲文章可读性）")
     parser.add_argument("--max-ai", type=float, default=10.0, help="红色 AI 特征允许上限百分比（默认 10.0）")
     parser.add_argument("--timeout", type=int, default=90, help="等待结果超时秒数（默认 90）")
     parser.add_argument("--json", help="可选，将完整 JSON 检测报告写入文件")

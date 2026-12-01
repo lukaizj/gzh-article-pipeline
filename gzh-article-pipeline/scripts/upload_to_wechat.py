@@ -234,7 +234,7 @@ def main():
     parser.add_argument("--no-profile-card", action="store_true", help="禁用自动在文末兜底插入公众号名片卡片")
     parser.add_argument("--no-obsidian-archive", action="store_true", help="禁用推送草稿箱后自动归档至 Obsidian 知识库")
     parser.add_argument("--zhuque-gate", action="store_true", help="推送草稿前强制调起 Chrome 腾讯朱雀检测门禁（未达标中止上传）")
-    parser.add_argument("--min-human", type=float, default=60.0, help="配合 --zhuque-gate 使用的人工特征最低通过百分比（默认 60.0）")
+    parser.add_argument("--min-human", type=float, default=50.0, help="配合 --zhuque-gate 使用的人工特征最低通过百分比（默认 50.0）")
     parser.add_argument("--obsidian-vault", default=os.environ.get("OBSIDIAN_GZH_VAULT", os.path.expanduser("~/Documents/obsidian-vault/gzh-article-kb")), help="Obsidian 推文知识库目录（不存在时自动跳过）")
     parser.add_argument("--title", help="文章标题（默认从 HTML 提取）")
     parser.add_argument("--author", default=DEFAULT_AUTHOR, help="文章作者")

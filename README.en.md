@@ -45,7 +45,7 @@ Real articles generated end-to-end by this pipeline and pushed into the WeChat M
 ## Features
 
 - **Dual-High Topic & Title Gate**: Verifies repo liveliness before drafting, prioritizes high-eCPM verticals, and enforces `<= 26` char jargon-free titles (`< 75/100` rejected).
-- **De-AI Human-Voice Writing (Zhuque `100% Human` Tested)**: Eliminates RLHF synonym cycling, canned AI filler, and stiff report templates—body prose verified to score `100% Human / 0% AI` on Tencent Zhuque AI Detector.
+- **De-AI Human-Voice Writing + Automated Zhuque Browser Gate**: Eliminates RLHF synonym cycling and canned templates; built-in `zhuque_check_bridge.py` drives your signed-in Chrome Tencent Zhuque tab to score body prose (verified up to `84–100% Human / 0% AI`) and blocks draft push (`--zhuque-gate`) if flagged.
 - **Anti-Spoiler Flow & 9-Point QA**: Holds repo names/links out of the first 250 chars to protect completion rates, enforces `950~1300` CJK short paragraphs, strips duplicate `alt` copy-paste captions, and runs `validate_article.py`.
 - **Story `21:9` Covers & `429` Failover**: Alternates distinct-lit action scenes per post (`8–10%` balanced top headroom, zero bottom cutoff) and seamlessly fails over to local Chrome Gemini Web on API `429` quota errors.
 - **Draft & `newspic` Safe-Crop Push**: Outputs pure inline HTML to WeChat CDN (`--update-draft` supported); `upload_newspic.py` enforces `<= 20` char titles, center safe-zone framing, and `203×270` live card checks.

@@ -64,7 +64,10 @@ description: >-
    - **高频轻视觉插图（每 ~300 字一张图）**：每隔约 300 字配一张相关图片，优先采用直白清晰的**实机操作截图 + 简洁常规图文**；
    - **传送门后加 1 句轻总结兜底完读**：在 `github_portal_card` 之后、`outro_follow_card` 之前**必须留 1 句轻快收尾/备忘定心丸**（防止读者看到传送门大框直接关屏损失 10%~15% 完读判定），紧缩结尾冗余留白；
    - **120 字痛点摘要**：严格限制 80~120 字，遵循“结论价值+痛点后果+免费手段”公式；
-4. **执行清单自查**：确保开头不提前剧透答案与网址、标题对齐、每段 <= 3 行、每 300 字有配图或收获点、结尾轻快。
+4. **完稿前置红线门禁（朱雀浏览器自动实测，未过绝不往下走）**：
+   - 定稿排版出 HTML 后、开始生图与推送前，**必须调用 `python3 scripts/zhuque_check_bridge.py --input "<HTML路径>" --min-human 60`** 复用本机 Chrome 已登录的 `https://matrix.tencent.com/ai-detect/` 会话自动实测正文人工特征比例；
+   - **未达标（返回非零退出码 `2`）严禁继续后续生图或草稿箱推送！** 必须按工具定位打印的 `flagged` 标黄/标红段落按 `writing_playbook.md` 实证铁律改写去同义词轮换与假口语后重测通过，方可进入下一阶段（如遇未登录/验证码/每日次数归零则暂停并提醒用户人工处理）。
+   - 同时自检开头不提前剧透答案与网址、标题对齐、每段 <= 3 行、每 300 字有配图或收获点、结尾轻快。
 
 ---
 
@@ -78,7 +81,7 @@ description: >-
    - **文案去极客化 + 高 `eCPM` 锚点**：封面标题与色带严禁写 `GitHub / 开源 / 万星 / KDBX`，只放普通人痛点与金钱/安全/职场收益；
    - **原生 `21:9` 满版直出（零左右留白）**：优先调用 `gemini_web_bridge.py` 直出原生 `21:9`（`1024×434`）edge-to-edge 满版图（元素铺满左右边缘，禁止左右拼接纯色边条或留白边框），推送时加 `--no-safe-crop` 保留满版视觉；正文配图结合实机截图与清爽浅底插图。
 3. **内联 HTML 组装**：调用 `references/olive_journal_template.py`（橄榄手记），文末固定保留开源传送门（`github_portal_card`）、底部引导块（`outro_follow_card`）及 **「奇点造物所」微信官方互动账号名片（`mp_profile_card()` / `<mp-common-profile>`）**；推送脚本 `upload_to_wechat.py` 亦会在上传前自动检测并在文末兜底插入该公众号名片（幂等不重复）。🚨 **严禁在正文顶部添加 header_meta 或任何重复标题/作者元信息块**（微信自带官方置顶大标题），**严禁在文末（尤其是 `github_portal_card` 与 `outro_follow_card` 之间）添加任何评论区引导提问段落（如“平时你遇到过吗/欢迎在评论区聊聊你的经历”）、连载预告（SERIES PREVIEW）、留言区互动话题（`interactive_cta_card`）或一键复制微信群安利词（FORWARDING TEMPLATE）**；
-4. **格式与 9 项质量机器合规校验**：运行 `LeafWrapper` 与 `LeafValidator` 确保 100% `<span leaf="">` 包裹，且必须执行 `python3 scripts/validate_article.py --input "<HTML路径>" --title "<标题>"`（常规精简流默认 `--profile standard`，若用户明确要求详尽深度图解可传 `--profile deep` 放宽至 `1000~2200` 字）后方可推送草稿箱；封面图须对照 `references/visual_system.md` 五节完成 7 维出图终检。
+4. **格式、9 项质量合规与朱雀门禁联检**：运行 `LeafWrapper` 与 `LeafValidator` 确保 100% `<span leaf="">` 包裹，且必须执行 `python3 scripts/validate_article.py --input "<HTML路径>" --title "<标题>"`（常规精简流默认 `--profile standard`，若用户明确要求详尽深度图解可传 `--profile deep` 放宽至 `1000~2200` 字）及 `python3 scripts/zhuque_check_bridge.py --input "<HTML路径>" --min-human 60`（或在 `upload_to_wechat.py` 加 `--zhuque-gate`）双双放行后方可推送草稿箱；封面图须对照 `references/visual_system.md` 五节完成 7 维出图终检。
 
 ---
 

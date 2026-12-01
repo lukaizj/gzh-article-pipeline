@@ -233,6 +233,8 @@ def main():
     parser.add_argument("--no-safe-crop", action="store_true", help="禁用 2.35:1 强制居中安全裁切缩小（保留原图满版画幅，与往期统一视觉比例）")
     parser.add_argument("--no-profile-card", action="store_true", help="禁用自动在文末兜底插入公众号名片卡片")
     parser.add_argument("--no-obsidian-archive", action="store_true", help="禁用推送草稿箱后自动归档至 Obsidian 知识库")
+    parser.add_argument("--zhuque-gate", action="store_true", help="推送草稿前强制调起 Chrome 腾讯朱雀检测门禁（未达标中止上传）")
+    parser.add_argument("--min-human", type=float, default=60.0, help="配合 --zhuque-gate 使用的人工特征最低通过百分比（默认 60.0）")
     parser.add_argument("--obsidian-vault", default=os.environ.get("OBSIDIAN_GZH_VAULT", os.path.expanduser("~/Documents/obsidian-vault/gzh-article-kb")), help="Obsidian 推文知识库目录（不存在时自动跳过）")
     parser.add_argument("--title", help="文章标题（默认从 HTML 提取）")
     parser.add_argument("--author", default=DEFAULT_AUTHOR, help="文章作者")
@@ -247,6 +249,21 @@ def main():
     if not os.path.exists(html_path):
         print(f"错误: HTML 文件不存在: {html_path}", file=sys.stderr)
         sys.exit(1)
+
+    if args.zhuque_gate:
+        script_dir = os.path.dirname(os.path.abspath(__file__))
+        if script_dir not in sys.path:
+            sys.path.insert(0, script_dir)
+        from zhuque_check_bridge import extract_prose_from_file, check_text_via_zhuque
+        print(f"0. 正在执行朱雀 AI 检测浏览器门禁（要求人工特征 >= {args.min_human}%）...")
+        prose = extract_prose_from_file(html_path)
+        zres = check_text_via_zhuque(prose, min_human=args.min_human)
+        print(f"   -> 朱雀结论: {zres['verdictText']} | 人工 {zres['humanPct']}% / 疑似AI {zres['suspectPct']}% / AI {zres['aiPct']}% (剩余 {zres['quotaNow']} 次)")
+        if not zres["passed"]:
+            print("❌ 未通过朱雀人工特征门禁，已中止草稿箱上传！请先改写以下标黄/标红段落:", file=sys.stderr)
+            for idx, item in enumerate(zres["flagged"][:5], 1):
+                print(f"   {idx}. [{item['type']}] {item['text']}", file=sys.stderr)
+            sys.exit(2)
 
     with open(html_path, "r", encoding="utf-8") as f:
         content = f.read()

@@ -48,7 +48,7 @@ Real articles generated end-to-end by this pipeline and pushed into the WeChat M
 - **De-AI Human-Voice Writing**: Eliminates RLHF synonym cycling, fake colloquial crutches, and robotic report templates with natural diary-style flow while preserving crisp `01/02/03` Olive Journal mobile scannability.
 - **Anti-Spoiler Flow & 9-Point QA**: Holds repo names/links out of the first 250 chars to protect completion rates, enforces `950~1300` CJK short paragraphs, strips duplicate `alt` copy-paste captions, and runs `validate_article.py`.
 - **Story `21:9` Covers & `429` Failover**: Alternates distinct-lit action scenes per post (`8–10%` balanced top headroom, zero bottom cutoff) and seamlessly fails over to local Chrome Gemini Web on API `429` quota errors.
-- **Draft & `newspic` Safe-Crop Push**: Outputs pure inline HTML to WeChat CDN (`--update-draft` supported); `upload_newspic.py` enforces `<= 20` char titles, center safe-zone framing, and `203×270` live card checks.
+- **Draft & `newspic` Full-Bleed 3:4 Push**: Outputs pure inline HTML to WeChat CDN (`--update-draft` supported); `upload_newspic.py` enforces `<= 20` char titles, true `3:4` full-bleed portrait covers, and Chrome Web Editor finalization so `cdn_3_4_url` never crops the headline.
 - **Keyless Backend Analytics**: No `appid`/`appsecret` needed—`pull_and_analyze_mp.py` reuses your signed-in Chrome session to pull completion & recommendation channel splits.
 
 <details>

@@ -106,12 +106,15 @@ python3 scripts/upload_to_wechat.py \
   --update-draft "<已有草稿的 media_id>" \
   --cover "<新封面路径（若封面未改可使用 --reuse-thumb <已有thumb_id>）>"
 
-# 模式 C：小绿书 / 贴图帖专属推送（article_type="newspic"，含<=20字强校验、中心安全区封壳与实测thumb_url裁切验证）
+# 模式 C：小绿书 / 贴图帖专属推送（article_type="newspic"）
+# 强制：首图必须为真 3:4 竖版满铺高质感封面（禁止缩成 41% 小方框或素白文字卡，建议附图2实机截图+图3/4原理图），
+# 标题严格 <= 20 字（建议 15~19 字），正文用 3 条编号亮点 + 温和边界说明，推送后自动 Chrome 网页过水激活 cdn_3_4_url 并验图；
+# 严禁同一天先发长图文后又连发同题贴图洗疲劳，需间隔 2~3 天以上！
 python3 scripts/upload_newspic.py \
-  --images "<首图.jpg>" "<图2.jpg>" "<图3.jpg>" \
+  --images "<真3:4竖版满铺封面.jpg>" "<实机界面图2.jpg>" "<原理卖点图3.jpg>" "<全平台卖点图4.jpg>" \
   --title "<贴图标题（严格<=20字）>" \
   --content-file "<300~500字精炼贴图正文.txt>" \
-  --verify-out "<导出线上203x270实测卡片预览路径.jpg>"
+  --verify-out "<导出线上真实cdn_3_4_url核验图.jpg>"
 ```
 
 #### 🚨 黄金发文窗口调度原则 (Timing Gate Rules)
@@ -156,7 +159,7 @@ python3 scripts/upload_newspic.py \
 
 - `references/account_empirical_profile.json`：账号真实实证经验画像库（由数据诊断脚本自动同步生成，记录私域底盘与推荐存活规则）
 - `references/topic_selection.md`：爆款选品准则与算法公约数分级审查指南
-- `references/visual_system.md`：火柴人剧场版视觉工程学与 2.35:1 封面规范
+- `references/visual_system.md`：火柴人剧场版视觉工程学、2.35:1 封面与小绿书 `3:4` 满铺贴图规范
 - `references/writing_playbook.md`：人性化去 AI 味写作与算法三指标埋点指南
 - `references/traffic_monetization.md`：流量主广告心流拦截与收益最大化工程学
 - `references/olive_journal_template.py`：经典「橄榄手记」标准组件库

@@ -36,21 +36,25 @@ def underline(text):
 def code_inline(text):
     return f'<span style="background:#eeefe9;color:#23251d;padding:2px 6px;border-radius:4px;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;font-size:13px;border:1px solid #b6b7af;"><span leaf="">{text}</span></span>'
 
-def section_title(num, title, sub):
+def section_title(num, title, sub=None, show_part=False):
     """
-    经典双层分段标题：大号 PART 计数器 + 1px 细竖线分割 + 纯黑标题 + 灰绿副标
+    经典双层分段标题：大号计数器 + 1px 细竖线分割 + 纯黑标题（默认去 PART 与英文副标，保留清爽纯中文视觉层级）
     """
+    part_html = '<p style="margin:0;font-size:8px;font-weight:700;color:#9ea096;letter-spacing:2px;"><span leaf="">PART</span></p>' if show_part else ''
+    sub_html = f'<p style="margin:0;font-size:11px;font-weight:600;color:#65675e;letter-spacing:0.6px;"><span leaf="">{sub}</span></p>' if sub else ''
+    title_mb = '1px' if sub else '0'
+    line_h = '36px' if (sub or show_part) else '24px'
     return f'''<section style="margin-top:36px;">
   <section style="font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,sans-serif;">
     <section style="display:flex;align-items:center;gap:14px;">
       <section style="text-align:center;flex-shrink:0;">
         <p style="margin:0;font-size:24px;font-weight:800;color:#23251d;line-height:1;letter-spacing:-2px;"><span leaf="">{num}</span></p>
-        <p style="margin:0;font-size:8px;font-weight:700;color:#9ea096;letter-spacing:2px;"><span leaf="">PART</span></p>
+        {part_html}
       </section>
-      <span style="width:1px;height:36px;background:#bfc1b7;flex-shrink:0;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
+      <span style="width:1px;height:{line_h};background:#bfc1b7;flex-shrink:0;display:inline-block;overflow:hidden;vertical-align:middle;font-size:0;line-height:0;"><span leaf="">&nbsp;</span></span>
       <section>
-        <p style="margin:0 0 1px;font-size:17px;font-weight:800;color:#23251d;letter-spacing:0.2px;"><span leaf="">{title}</span></p>
-        <p style="margin:0;font-size:11px;font-weight:600;color:#65675e;letter-spacing:1.2px;"><span leaf="">{sub}</span></p>
+        <p style="margin:0 0 {title_mb};font-size:17px;font-weight:800;color:#23251d;letter-spacing:0.2px;"><span leaf="">{title}</span></p>
+        {sub_html}
       </section>
     </section>
   </section>

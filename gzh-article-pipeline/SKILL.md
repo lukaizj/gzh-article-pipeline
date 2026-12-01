@@ -64,10 +64,8 @@ description: >-
    - **高频轻视觉插图（每 ~300 字一张图）**：每隔约 300 字配一张相关图片，优先采用直白清晰的**实机操作截图 + 简洁常规图文**；
    - **传送门后加 1 句轻总结兜底完读**：在 `github_portal_card` 之后、`outro_follow_card` 之前**必须留 1 句轻快收尾/备忘定心丸**（防止读者看到传送门大框直接关屏损失 10%~15% 完读判定），紧缩结尾冗余留白；
    - **120 字痛点摘要**：严格限制 80~120 字，遵循“结论价值+痛点后果+免费手段”公式；
-4. **完稿前置红线门禁（朱雀浏览器自动实测，未过绝不往下走）**：
-   - 定稿排版出 HTML 后、开始生图与推送前，**必须调用 `python3 scripts/zhuque_check_bridge.py --input "<HTML路径>" --min-human 50`** 复用本机 Chrome 已登录的 `https://matrix.tencent.com/ai-detect/` 会话自动实测正文人工特征比例；
-   - **过线标准为「人工特征 >= 50% 且红色 AI特征 <= 10%」即可放行**：**严禁为了追求 90%～100% 高分而本末倒置把文章改得干瘪晦涩、破坏读感与完读率**！仅当低于 50%（返回退出码 `2`）时才按 `flagged` 段落微调去同义词轮换与假口语后重测通过，方可进入下一阶段（如遇未登录/验证码/每日次数归零则暂停并提醒用户人工处理）。
-   - 同时自检开头不提前剧透答案与网址、标题对齐、每段 <= 3 行、每 300 字有配图或收获点、结尾轻快。
+4. **完稿前置红线自检（未达标不推进下一阶段）**：
+   - 定稿正文前必须确认：开头不提前剧透答案与网址、标题与摘要严丝合缝、语言符合 `references/writing_playbook.md` 真人口语规范（无同义词轮换癖与模板套话）、单段在手机端严格 <= 3 行、每 300 字配有实图或收获点、结尾轻快，同时保留完整清晰的视觉排版与阅读节奏。
 
 ---
 
@@ -80,8 +78,8 @@ description: >-
    - **拒绝同质化大头模板**：严禁每篇套用同一个“左两行字 + 右墨镜大头”构图！必须依据正文真实剧情定制专属对比实景（如 *拔掉网线本地切发票*、*浏览器泄密 vs U盘双钥匙金库*、*长视频进度条海洋 vs 跟拍卡片*、*吵闹录音笔 vs 点哪句听哪句会议台*），兼顾暴漫火柴人张力与软件真实交互；
    - **文案去极客化 + 高 `eCPM` 锚点**：封面标题与色带严禁写 `GitHub / 开源 / 万星 / KDBX`，只放普通人痛点与金钱/安全/职场收益；
    - **原生 `21:9` 满版直出（零左右留白）**：优先调用 `gemini_web_bridge.py` 直出原生 `21:9`（`1024×434`）edge-to-edge 满版图（元素铺满左右边缘，禁止左右拼接纯色边条或留白边框），推送时加 `--no-safe-crop` 保留满版视觉；正文配图结合实机截图与清爽浅底插图。
-3. **内联 HTML 组装**：调用 `references/olive_journal_template.py`（橄榄手记），文末固定保留开源传送门（`github_portal_card`）、底部引导块（`outro_follow_card`）及 **「奇点造物所」微信官方互动账号名片（`mp_profile_card()` / `<mp-common-profile>`）**；推送脚本 `upload_to_wechat.py` 亦会在上传前自动检测并在文末兜底插入该公众号名片（幂等不重复）。🚨 **严禁在正文顶部添加 header_meta 或任何重复标题/作者元信息块**（微信自带官方置顶大标题），**严禁在文末（尤其是 `github_portal_card` 与 `outro_follow_card` 之间）添加任何评论区引导提问段落（如“平时你遇到过吗/欢迎在评论区聊聊你的经历”）、连载预告（SERIES PREVIEW）、留言区互动话题（`interactive_cta_card`）或一键复制微信群安利词（FORWARDING TEMPLATE）**；
-4. **格式、9 项质量合规与朱雀门禁联检**：运行 `LeafWrapper` 与 `LeafValidator` 确保 100% `<span leaf="">` 包裹，且必须执行 `python3 scripts/validate_article.py --input "<HTML路径>" --title "<标题>"`（常规精简流默认 `--profile standard`，若用户明确要求详尽深度图解可传 `--profile deep` 放宽至 `1000~2200` 字）及 `python3 scripts/zhuque_check_bridge.py --input "<HTML路径>" --min-human 50`（或在 `upload_to_wechat.py` 加 `--zhuque-gate`）双双放行后方可推送草稿箱；封面图须对照 `references/visual_system.md` 五节完成 7 维出图终检。
+3. **内联 HTML 组装与版式保底原则（严禁牺牲视觉排版）**：调用 `references/olive_journal_template.py`（橄榄手记），**必须完整保留清晰的手机阅读视觉节奏**（默认纯中文 `01/02/03` 分节大标题 `section_title(num, title)` 去掉冗余 `PART`/英文副标 + `hl`/`strong`/`code_inline` 重点标注 + `comparison_table` + `divider` + 蓝边提醒卡片 `quote_card`），同时在正文散文段落保持真人口语自然语序；文末固定保留开源传送门（`github_portal_card`）、底部引导块（`outro_follow_card`）及 **「奇点造物所」微信官方互动账号名片（`mp_profile_card()` / `<mp-common-profile>`）**；推送脚本 `upload_to_wechat.py` 亦会在上传前自动检测并在文末兜底插入该公众号名片（幂等不重复）。🚨 **严禁在正文顶部添加 header_meta 或任何重复标题/作者元信息块**（微信自带官方置顶大标题），**严禁在文末（尤其是 `github_portal_card` 与 `outro_follow_card` 之间）添加任何评论区引导提问段落（如“平时你遇到过吗/欢迎在评论区聊聊你的经历”）、连载预告（SERIES PREVIEW）、留言区互动话题（`interactive_cta_card`）或一键复制微信群安利词（FORWARDING TEMPLATE）**；
+4. **格式与 9 项质量合规门禁**：运行 `LeafWrapper` 与 `LeafValidator` 确保 100% `<span leaf="">` 包裹，且必须执行 `python3 scripts/validate_article.py --input "<HTML路径>" --title "<标题>"`（常规精简流默认 `--profile standard`，若用户明确要求详尽深度图解可传 `--profile deep` 放宽至 `1000~2200` 字）彻底通过后方可推送草稿箱；封面图须对照 `references/visual_system.md` 五节完成 7 维出图终检。
 
 ---
 

@@ -130,22 +130,24 @@
 **2. 手动安装命令**
 ```bash
 git clone https://github.com/lukaizj/gzh-article-pipeline.git /tmp/gzh-pipeline
-SKILLS_DIR="${CODEX_HOME:-$HOME/.codex}/skills"   # Claude Code 用 ~/.claude/skills；Antigravity 用 ~/.gemini/antigravity/skills
+SKILLS_DIR="${CODEX_HOME:-$HOME/.codex}/skills"   # Claude Code 用 ~/.claude/skills；Antigravity 用 ~/.gemini/config/skills
 mkdir -p "$SKILLS_DIR"
-cp -R /tmp/gzh-pipeline/gzh-article-pipeline /tmp/gzh-pipeline/wechat-content-analysis "$SKILLS_DIR/"
+cp -R /tmp/gzh-pipeline/{gzh-article-pipeline,wechat-content-analysis,aihot,last30days} "$SKILLS_DIR/"
 pip3 install -r /tmp/gzh-pipeline/requirements.txt
 ```
 
-**3. 仓库结构**
+**3. 仓库结构（开箱即用联动全家桶）**
 ```text
 gzh-article-pipeline/
 ├── CLIENT_PROMPT_CARD.md                     # 日常大白话指令卡（中/英）
 ├── requirements.txt                          # requests / Pillow
 ├── gzh-article-pipeline/                     # 全流程主 Skill
 │   ├── SKILL.md
-│   ├── scripts/                              # upload_to_wechat / upload_newspic / validate_article / gemini_web_bridge / pull_and_analyze_mp
+│   ├── scripts/                              # upload_to_wechat / upload_newspic / validate_article / gemini_web_bridge
 │   └── references/                           # topic_selection / writing_playbook / visual_system / olive_journal_template
-└── wechat-content-analysis/                  # 独立公众号后台复盘 Skill
+├── wechat-content-analysis/                  # 独立公众号后台复盘与爆发倍率分析 Skill
+├── aihot/                                    # 联动热点 Skill：AIHOT 中文 24h AI 热点与日报 (MIT · Virxact / khazix-skills)
+└── last30days/                               # 联动社区 Skill：近 30 天 HN/Reddit/V2EX/GitHub 讨论引擎 (MIT · mvanhorn/last30days-skill，需 Python 3.12+)
 ```
 
 </details>

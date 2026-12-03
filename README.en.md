@@ -130,22 +130,24 @@ Before using automated draft publishing, open the official WeChat backend to ena
 **2. Manual CLI Install**
 ```bash
 git clone https://github.com/lukaizj/gzh-article-pipeline.git /tmp/gzh-pipeline
-SKILLS_DIR="${CODEX_HOME:-$HOME/.codex}/skills"   # Claude Code: ~/.claude/skills | Antigravity: ~/.gemini/antigravity/skills
+SKILLS_DIR="${CODEX_HOME:-$HOME/.codex}/skills"   # Claude Code: ~/.claude/skills | Antigravity: ~/.gemini/config/skills
 mkdir -p "$SKILLS_DIR"
-cp -R /tmp/gzh-pipeline/gzh-article-pipeline /tmp/gzh-pipeline/wechat-content-analysis "$SKILLS_DIR/"
+cp -R /tmp/gzh-pipeline/{gzh-article-pipeline,wechat-content-analysis,aihot,last30days} "$SKILLS_DIR/"
 pip3 install -r /tmp/gzh-pipeline/requirements.txt
 ```
 
-**3. Repository Tree**
+**3. Repository Tree (All Linked Skills Bundled)**
 ```text
 gzh-article-pipeline/
 ├── CLIENT_PROMPT_CARD(.en).md                # Natural-language prompt cards
 ├── requirements.txt                          # requests / Pillow
 ├── gzh-article-pipeline/                     # Full end-to-end publishing skill
 │   ├── SKILL.md
-│   ├── scripts/                              # upload_to_wechat / upload_newspic / validate_article / gemini_web_bridge / pull_and_analyze_mp
+│   ├── scripts/                              # upload_to_wechat / upload_newspic / validate_article / gemini_web_bridge
 │   └── references/                           # topic_selection / writing_playbook / visual_system / olive_journal_template
-└── wechat-content-analysis/                  # Standalone analytics skill
+├── wechat-content-analysis/                  # Standalone analytics & burst-ratio skill
+├── aihot/                                    # Linked skill: real-time 24h AI news & daily radar (MIT · Virxact / khazix-skills)
+└── last30days/                               # Linked skill: 30-day HN/Reddit/V2EX/GitHub research engine (MIT · mvanhorn/last30days-skill, Python 3.12+)
 ```
 
 </details>

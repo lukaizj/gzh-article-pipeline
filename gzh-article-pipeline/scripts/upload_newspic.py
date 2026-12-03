@@ -165,6 +165,60 @@ def finalize_newspic_via_chrome_web(title: str) -> dict:
     '''
     subprocess.run(["osascript", "-e", as_open], check=True)
 
+    # 先等待编辑器加载出封面修改入口并触发 3:4 裁剪确认（解决 API 默认生成 16:9 导致手机/首页竖卡被放大裁切）
+    cropped_ok = False
+    for _ in range(18):
+        time.sleep(0.8)
+        as_open_crop = f'''
+        tell application "Google Chrome"
+            repeat with aWindow in every window
+                repeat with aTab in every tab of aWindow
+                    if (URL of aTab) contains "appmsgid={app_id}" then
+                        return execute aTab javascript "(() => {{
+                            const mod = document.querySelector('#js_cover_area .js_modifyCover');
+                            const saveBtn = Array.from(document.querySelectorAll('button')).find(b => (b.innerText || '').includes('保存为草稿'));
+                            if (!mod || !saveBtn) return 'WAIT';
+                            mod.click();
+                            return 'OPENED';
+                        }})()"
+                    end if
+                end repeat
+            end repeat
+            return "TAB_GONE"
+        end tell
+        '''
+        o_res = subprocess.run(["osascript", "-e", as_open_crop], capture_output=True, text=True).stdout.strip()
+        if o_res == "OPENED":
+            for _ in range(10):
+                time.sleep(0.5)
+                as_ok_crop = f'''
+                tell application "Google Chrome"
+                    repeat with aWindow in every window
+                        repeat with aTab in every tab of aWindow
+                            if (URL of aTab) contains "appmsgid={app_id}" then
+                                return execute aTab javascript "(() => {{
+                                    const dlg = document.querySelector('.cover-edit-dialog');
+                                    if (!dlg) return 'WAIT';
+                                    const okBtn = Array.from(dlg.querySelectorAll('button')).find(b => (b.innerText || '').trim() === '\\u786e\\u8ba4');
+                                    if (!okBtn) return 'WAIT';
+                                    okBtn.click();
+                                    return 'CONFIRMED';
+                                }})()"
+                            end if
+                        end repeat
+                    end repeat
+                    return "TAB_GONE"
+                end tell
+                '''
+                k_res = subprocess.run(["osascript", "-e", as_ok_crop], capture_output=True, text=True).stdout.strip()
+                if k_res == "CONFIRMED":
+                    cropped_ok = True
+                    time.sleep(2.2)
+                    break
+            break
+        if o_res == "TAB_GONE":
+            break
+
     # 轮询等待网页编辑器加载出「保存为草稿」按钮后点击
     clicked = False
     for _ in range(16):
@@ -195,6 +249,7 @@ def finalize_newspic_via_chrome_web(title: str) -> dict:
 
     saved_ok = False
     if clicked:
+        time.sleep(2.5 if cropped_ok else 0.6)
         for _ in range(10):
             time.sleep(0.6)
             as_chk = f'''

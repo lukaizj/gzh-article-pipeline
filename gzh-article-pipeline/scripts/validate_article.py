@@ -47,6 +47,7 @@ PUBLIC_AUDIENCE_KEYWORDS = [
     "PDF", "合同", "发票", "银行", "证券", "密码", "金库", "会员", "VIP",
     "录音笔", "会议", "纪要", "语音", "网课", "英语", "内存", "空间",
     "广告", "文件", "弹窗", "老旧", "省钱", "免费",
+    "AI", "豆包", "官方", "教程", "指南", "整理", "总结", "助手",
 ]
 HIGH_ECPM_ANCHOR_KEYWORDS = [
     "合同", "发票", "报销", "财务", "银行", "证券", "账密", "密码", "金库",
@@ -56,9 +57,10 @@ VIRAL_HOOK_KEYWORDS = [
     "恶心吐了", "坑爹", "流氓", "别再", "别让", "别花", "别开", "别扔", "别当",
     "太危险", "冤枉钱", "一键", "1秒", "秒变", "连根拔起", "翻倍", "拉满",
     "骗了你", "扒透", "锁死", "彻底", "神作", "神器", "省下", "出精华", "全免费",
-    # 自然第一人称与真实好奇钩子（反套路疲劳）
+    # 自然第一人称与真实好奇钩子（反套路疲劳）+ AI 资讯/小白教程钩子
     "我把", "原来", "居然", "最怕", "每天", "少爬", "替你", "直连", "直接",
     "手搓", "几十块", "闲置", "不用", "一招", "全包", "免费",
+    "正式推出", "官方推出", "上线", "实测", "小白", "分钟", "看懂", "上手",
 ]
 
 AI_BUZZWORDS = [
@@ -275,7 +277,7 @@ def parse_input(path: Path) -> Dict:
     }
 
 
-def run_validation(path: Path, title: str, min_cjk: int, max_cjk: int) -> Dict:
+def run_validation(path: Path, title: str, min_cjk: int, max_cjk: int, profile: str = "standard") -> Dict:
     parsed = parse_input(path)
     effective_title = title or parsed["md_title"]
     plain = parsed["plain"]
@@ -366,10 +368,11 @@ def run_validation(path: Path, title: str, min_cjk: int, max_cjk: int) -> Dict:
     c_status = "fail" if comp_hard else ("warning" if comp_warn else "pass")
     record("compliance_redlines", c_status, {"hard_violations": comp_hard, "warnings": comp_warn})
 
-    # 6. Image cadence (~every 300-450 CJK chars)
+    # 6. Image cadence (~every 300-450 CJK chars; brief AI news allows 1 clean official GIF/demo)
     img_cnt = len(parsed["images"])
     chars_per_img = round(cjk_total / max(1, img_cnt))
-    img_ok = (img_cnt >= 2) and (chars_per_img <= 480)
+    min_imgs = 1 if profile == "brief" else 2
+    img_ok = (img_cnt >= min_imgs) and (chars_per_img <= 480)
     record("image_cadence", "pass" if img_ok else "warning", {
         "image_count": img_cnt,
         "cjk_per_image": chars_per_img,
@@ -457,14 +460,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="微信公众号文章 9 项质量与合规自动校验器")
     parser.add_argument("--input", required=True, help="待校验的 HTML 或 Markdown 文件路径")
     parser.add_argument("--title", default="", help="文章标题（可选，用于四维评分与黑话检测）")
-    parser.add_argument("--profile", choices=["standard", "deep"], default="standard", help="校验档位: standard(950~1300字精简流) / deep(1000~2200字深度图解)")
+    parser.add_argument("--profile", choices=["brief", "standard", "deep"], default="standard", help="校验档位: brief(400~850字AI快讯) / standard(950~1300字精简流) / deep(1000~2200字深度图解)")
     parser.add_argument("--min-cjk", type=int, default=None, help="纯汉字最低建议值（覆盖 profile 默认值）")
     parser.add_argument("--max-cjk", type=int, default=None, help="纯汉字最高建议值（覆盖 profile 默认值）")
     parser.add_argument("--json", default="", help="可选，导出完整 JSON 质检报告的路径")
     parser.add_argument("--strict", action="store_true", help="严格模式：存在任意 warning 也返回非零退出码")
     args = parser.parse_args()
 
-    default_min, default_max = (1000, 2200) if args.profile == "deep" else (950, 1300)
+    profile_windows = {"brief": (400, 850), "standard": (950, 1300), "deep": (1000, 2200)}
+    default_min, default_max = profile_windows[args.profile]
     min_cjk = args.min_cjk if args.min_cjk is not None else default_min
     max_cjk = args.max_cjk if args.max_cjk is not None else default_max
 
@@ -473,7 +477,7 @@ def main() -> None:
         print(f"❌ 文件不存在: {target}")
         sys.exit(2)
 
-    report = run_validation(target, args.title, min_cjk, max_cjk)
+    report = run_validation(target, args.title, min_cjk, max_cjk, profile=args.profile)
 
     if args.json:
         out_p = Path(args.json).expanduser().resolve()

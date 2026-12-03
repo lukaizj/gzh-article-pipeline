@@ -77,6 +77,16 @@ def image_card(img_path_or_name, caption, images_base=None):
   </figure>
 </section>'''
 
+def meme_card(img_path_or_name, images_base=None, width_px=155):
+    """
+    轻量居中表情包插图组件（无边框、无题注，适用文章中穿插贴合语境的搞笑表情包增加活人感）
+    """
+    if images_base and not os.path.isabs(img_path_or_name):
+        full_path = os.path.join(images_base, img_path_or_name)
+    else:
+        full_path = img_path_or_name
+    return f'<section style="margin:14px 0 18px;text-align:center;"><span leaf=""><img src="{full_path}" alt="" style="width:{width_px}px;max-width:46%;height:auto;display:inline-block;border-radius:6px;"></span></section>'
+
 def editors_note(tag, sub, text):
     """
     暗夜控制台卡片：黑色顶部状态栏 + 浅米色内容主体 + 细边框
@@ -217,9 +227,32 @@ def mp_profile_card(
         f'</section>'
     )
 
+def official_portal_card(
+    url,
+    title="官方文档与使用入口",
+    url_label="官方直达地址：",
+    tip="完整命令说明与版本要求都整理在官方页面，复制链接到浏览器打开即可查看。",
+    footer_note="",
+):
+    """
+    文末高质感官方页面 / 教程资源传送门卡片（适用 AI 官方新品或非 GitHub 页面）
+    """
+    footer_html = (
+        f'\n  <p style="margin:12px 0 0;font-size:11px;color:#9ea096;"><span leaf="">{footer_note}</span></p>'
+        if footer_note else ""
+    )
+    return f'''<section style="margin-top:32px;padding:20px 20px;background:#fdfdf8;border-radius:8px;border:1.5px solid #23251d;text-align:center;font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,sans-serif;">
+  <p style="margin:0 0 8px;font-size:16px;font-weight:800;color:#23251d;"><span leaf="">{title}</span></p>
+  <p style="margin:0 0 14px;font-size:12px;line-height:1.6;color:#65675e;"><span leaf="">{tip}</span></p>
+  <section style="background:#eeefe9;padding:10px 14px;border-radius:6px;border:1px dashed #bfc1b7;text-align:left;">
+    <p style="margin:0;font-size:11px;color:#65675e;font-weight:600;"><span leaf="">{url_label}</span></p>
+    <p style="margin:2px 0 0;font-size:13px;font-weight:700;color:#2e6cc4;font-family:ui-monospace,Menlo,Monaco,Consolas,monospace;"><span leaf="">{url}</span></p>
+  </section>{footer_html}
+</section>'''
+
 def outro_follow_card(
     author="奇点造物所",
-    tagline="平时主要分享自己实测过的免费电脑软件和开源工具，觉得有用可以点卡片关注。",
+    tagline="平时主要分享最新的 AI 时效资讯、小白一看就懂的 AI 实用玩法，偶尔也会挑顺手的效率工具，觉得有用可以点卡片关注。",
     include_mp_profile=True,
 ):
     """

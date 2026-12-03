@@ -8,7 +8,7 @@
 When you need fresh article ideas calibrated to high-RPM verticals and past performance:
 
 > 🗣️ **Say to your AI**:
-> “Pick 3 WeChat Official Account article topics for today using `gzh-article-pipeline`. Check repo liveliness first, prioritize high-eCPM verticals, keep the framing jargon-free for general readers, and provide 3 title candidates per topic.”
+> “Pick 6–8 diverse, jargon-free WeChat article topics for today using `gzh-article-pipeline` (`aihot × last30days` + past account baseline), tagged with `2h/24h/7d` windows, rhetorical angles, share rationale, and 3 title candidates each.”
 
 ---
 

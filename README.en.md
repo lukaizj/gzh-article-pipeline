@@ -44,12 +44,12 @@ Real articles generated end-to-end by this pipeline and pushed into the WeChat M
 
 ## Features
 
-- **3-Mode Topic & Title Gate (New Mode C Hot-Search Engine)**: Supports Auto-Mining, URL-to-Draft, and **Cross-Platform Hot-Search Selection for `newspic`**. Checks repo liveliness, targets high-eCPM verticals, prevents same-day topic duplication, and enforces `<= 26` char long-form titles (`< 75/100` rejected) and `<= 20` char `newspic` titles.
-- **De-AI Human-Voice Writing**: Eliminates RLHF synonym cycling, fake colloquial crutches, and robotic report templates with natural diary-style flow while preserving crisp `01/02/03` Olive Journal mobile scannability.
-- **Anti-Spoiler Flow & 9-Point QA**: Holds repo names/links out of the first 250 chars to protect completion rates, enforces `950~1300` CJK short paragraphs, strips duplicate `alt` captions, and scans both titles and body in `validate_article.py` (blocking urgent clickbait phrases like `速看/马上删`).
-- **Story `21:9` Covers & `429` Failover**: Alternates distinct-lit action scenes per post (`8–10%` balanced top headroom, zero bottom cutoff) and seamlessly fails over to local Chrome Gemini Web on API `429` quota errors.
-- **High-CTR `3:4` 4K `newspic` Engine & Chrome Finalize**: Drops low-contrast fine-type magazine covers that blur in mobile thumbnails in favor of **real photos/official screenshots + bold punchy hooks + title-complementary covers** rendered at 4K (`3240×4320`); `upload_newspic.py` auto-triggers Chrome Web Editor draft-save so WeChat activates full `cdn_3_4_url` without cropping.
-- **Keyless Backend Analytics**: No `appid`/`appsecret` needed—`pull_and_analyze_mp.py` reuses your signed-in Chrome session to pull completion, recommendation splits, and Ad RPM (`eCPM`).
+- **3-Mode Topic Engine (`aihot × last30days`, 6–8 Diverse Picks)**: Supports Auto-Mining, URL-to-Draft, and Cross-Platform Hot-Search Selection for `newspic`. Crosses live `aihot` 24h AI news with `last30days` 30-day community discussions, categorizes picks across `2h / 24h / 7d` windows with rhetorical angles and share rationale, enforces a pre-draft **Title → Outline Confirm** gate, and scores `<= 26` char long-form titles (`< 75/100` rejected) and `<= 20` char `newspic` titles.
+- **"Why Should Regular People Care?" Guardrail & Dual-Pass De-AI Fidelity Check**: Prevents tech/hardware news from reading like a machinery manual (`<= 20%` engineering specs, **`>= 80%` focused on everyday wallet, mobile, travel & long-term human impact**). Runs an independent de-AI colloquial pass strictly cross-checked against primary facts, paired with Olive Journal mobile formatting and `meme_card()` reaction stickers.
+- **Anti-Spoiler Flow & 9-Point QA**: Holds repo names/links out of the first 250 chars to protect completion rates, enforces short paragraphs (`--profile brief/standard/deep`), strips duplicate `alt` captions, and scans titles + body in `validate_article.py`.
+- **Style-Preset `21:9` Covers & `429` Failover**: Locks a visual mood preset and feeds official brand logos + real photo references straight into native image generation (`21:9` full-bleed) rather than brittle CSS cutouts; fails over automatically to local Chrome Gemini Web on API `429` quota errors.
+- **`3:4` 4K `newspic` Engine & Article-to-Card Repurposing**: Enforces **"one takeaway per card" (bold conclusion headline + plain sentence + 3 factual source tags at the bottom)** and structure-only remixing without copying visuals; `upload_newspic.py` auto-triggers Chrome Web Editor draft-save to activate uncropped `cdn_3_4_url`.
+- **Keyless Analytics & Burst Multiplier Scoring**: No `appid`/`appsecret` needed—`pull_and_analyze_mp.py` reuses your signed-in Chrome session to pull completion, recommendation splits, Ad RPM (`eCPM`), and per-post **burst multiplier (`reads ÷ baseline max(median, 35% × mean)`, `>= 5×` breakout threshold)**.
 
 <details>
 <summary><strong>Expand: Architecture Diagrams, Module Breakdown & Empirical Insights (~180 Articles)</strong></summary>
@@ -91,7 +91,7 @@ Real articles generated end-to-end by this pipeline and pushed into the WeChat M
 
 | Use Case | Prompt / CLI Command | What It Does |
 | :--- | :--- | :--- |
-| **Ideation** | `Pick 3 WeChat article topics for today` | Suggests 3 high-fit long-form topics calibrated to past data |
+| **Ideation** | `Pick WeChat article topics for today` | Crosses `aihot × last30days` for 6–8 diverse picks with 2h/24h/7d windows |
 | **Hot-Search `newspic`** | `Cross-search trending topics and pick 5 high-CTR newspic ideas` | Fetches multi-platform live trends, filters risks, outputs numbered picks |
 | **URL to Draft** | `Use gzh-article-pipeline to write: <URL>` | Verifies repo, drafts, illustrates, runs QA, pushes draft |
 | **Little Green Book** | `Use gzh-article-pipeline to create a newspic post: <topic>` | Real-evidence 4K `3:4` high-CTR cover, `<= 20` char title, Chrome `cdn_3_4_url` check |

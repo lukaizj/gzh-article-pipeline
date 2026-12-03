@@ -397,6 +397,16 @@ def main():
             "is_t0_unsettled": is_t0_unsettled,
         })
 
+    # 计算账号常态阅读基线（90天/批次样本口径：max(中位数, 0.35 * 均值)）与单篇爆发倍率
+    non_zero_reads = [a.get("read_num", 0) for a in analyzed_articles if a.get("read_num", 0) > 0]
+    if non_zero_reads:
+        baseline_reads = max(statistics.median(non_zero_reads), 0.35 * statistics.mean(non_zero_reads))
+    else:
+        baseline_reads = 120.0
+    baseline_reads = max(baseline_reads, 1.0)
+    for a in analyzed_articles:
+        a["burst_ratio"] = round(a["read_num"] / baseline_reads, 2)
+
     # 分层
     tier_high = [a for a in analyzed_articles if a["read_num"] >= 1000]
     tier_mid = [a for a in analyzed_articles if 300 <= a["read_num"] < 1000]
@@ -417,6 +427,8 @@ def main():
     
     if read_30d > 0:
         print(f"🌐 官方统计: 近30天总阅读用户 {read_30d:,} 人 | 近7天总阅读用户 {read_7d:,} 人")
+    dark_horses = [a for a in analyzed_articles if a.get("burst_ratio", 0.0) >= 5.0]
+    print(f"📏 账号常态基线: {baseline_reads:.0f} 阅 (max(中位数, 35%均值)) | ≥5×爆发黑马: {len(dark_horses)}/{len(analyzed_articles)} 篇 (最高 {max([a.get('burst_ratio', 0.0) for a in analyzed_articles], default=0.0):.1f}×)")
 
     if revenue_7d:
         tot_rev = sum(r["income_yuan"] for r in revenue_7d)
@@ -485,9 +497,10 @@ def main():
             ch_str = "推荐:结算中 | 粉丝:结算中"
         else:
             ch_str = f"推荐:{a.get('rec_ratio', 0.0):4.1f}% | 粉丝:{a.get('msg_ratio', 0.0):4.1f}%"
-        title = a.get("title", "")[:36]
+        title = a.get("title", "")[:34]
         d = a.get("date", "--")
-        print(f" {i+1}. [{r:4d}阅 | 完读:{fp_str} | 享:{sr:4.1f}% | {ch_str}] {title} ({d})")
+        br = a.get("burst_ratio", 0.0)
+        print(f" {i+1}. [{r:4d}阅 ({br:4.1f}×) | 完读:{fp_str} | 享:{sr:4.1f}% | {ch_str}] {title} ({d})")
 
     print("\n" + "=" * 65)
     print("🏆 四、 头部爆款文章渠道透视 TOP 5")
@@ -496,7 +509,8 @@ def main():
     for i, a in enumerate(sorted_high[:5]):
         fp = a.get("finish_pct", 0.0)
         fp_str = f"{fp:4.1f}%" if fp > 0 else "  -- "
-        print(f" {i+1}. [{a['read_num']:5d}阅 | 完读:{fp_str} | 享:{a['share_rate']:4.1f}% | 推荐:{a['rec_ratio']:4.1f}% | 粉丝:{a['msg_ratio']:4.1f}%] {a['title'][:36]} ({a['date']})")
+        br = a.get("burst_ratio", 0.0)
+        print(f" {i+1}. [{a['read_num']:5d}阅 ({br:4.1f}×) | 完读:{fp_str} | 享:{a['share_rate']:4.1f}% | 推荐:{a['rec_ratio']:4.1f}% | 粉丝:{a['msg_ratio']:4.1f}%] {a['title'][:34]} ({a['date']})")
 
     print("\n" + "=" * 65)
     print("❄️ 五、 近期低阅读文章归因透视 (为什么卡在 100 阅)")
@@ -527,11 +541,11 @@ def main():
 
     # 自动保存实证经验画像库供生产流水线 (gzh-article-pipeline) 消费闭环
     try:
-        export_empirical_profile(overview, analyzed_articles, tier_high, tier_mid, tier_low, revenue_7d=revenue_7d)
+        export_empirical_profile(overview, analyzed_articles, tier_high, tier_mid, tier_low, revenue_7d=revenue_7d, baseline_reads=baseline_reads)
     except Exception as e:
         print(f"⚠️ 保存经验画像时发生异常: {e}")
 
-def export_empirical_profile(overview, analyzed_articles, tier_high, tier_mid, tier_low, revenue_7d=None):
+def export_empirical_profile(overview, analyzed_articles, tier_high, tier_mid, tier_low, revenue_7d=None, baseline_reads=120.0):
     """
     将分析提炼出的实证数据沉淀为结构化 JSON，供 gzh-article-pipeline 实时消费
     """
@@ -547,6 +561,7 @@ def export_empirical_profile(overview, analyzed_articles, tier_high, tier_mid, t
         top_samples.append({
             "title": a["title"],
             "read_num": a["read_num"],
+            "burst_ratio": a.get("burst_ratio", 0.0),
             "rec_ratio": round(a["rec_ratio"], 1),
             "share_rate": round(a["share_rate"], 1),
             "finish_pct": round(a.get("finish_pct", 0.0), 1),
@@ -576,6 +591,8 @@ def export_empirical_profile(overview, analyzed_articles, tier_high, tier_mid, t
         },
         "recent_revenue_7d": revenue_7d or [],
         "empirical_rules": {
+            "baseline_reads": round(baseline_reads, 1),
+            "dark_horse_threshold_5x": round(baseline_reads * 5, 1),
             "private_base_reads_range": [round(avg_low * 0.8), round(avg_low * 1.2)],
             "rec_breakout_target_reads": round(avg_high),
             "min_share_rate_threshold": round(avg_high_share, 1),

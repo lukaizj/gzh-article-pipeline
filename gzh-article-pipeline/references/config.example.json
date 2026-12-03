@@ -4,5 +4,12 @@
   "default_author": "你的公众号名称",
   "default_theme": "theme-olive-journal",
   "canvas_ratio": "16:9",
-  "open_comment": 1
+  "open_comment": 1,
+  "obsidian_folder": "02-已发布推文专栏",
+  "mp_profile": {
+    "biz_id": "",
+    "nickname": "",
+    "headimg": "",
+    "signature": ""
+  }
 }

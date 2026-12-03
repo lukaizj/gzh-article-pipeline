@@ -371,8 +371,8 @@ def update_index_md(
     new_row = f"| **{next_num:02d}** | [[{link_target}|{safe_title}]] | {category} | {safe_summary} | {status} |\n"
 
     marker = "## 🎨 视觉资产目录"
-    if folder_name == "03-青川的孕期日记":
-        sec_header = "## 🤱 青川的孕期日记专栏沉淀"
+    if folder_name != "02-已发布推文专栏":
+        sec_header = f"## 📝 {folder_name} 专栏沉淀"
         if sec_header not in content:
             block = (
                 f"\n---\n\n{sec_header}\n\n"
@@ -412,7 +412,7 @@ def archive_article(
     input_path: Path,
     title: str,
     vault_dir: Path = DEFAULT_VAULT_DIR,
-    account: str = "奇点造物所",
+    account: str = "本公众号",
     folder_name: str = "02-已发布推文专栏",
     date_str: str = "",
     cover_path: Optional[Path] = None,
@@ -520,8 +520,8 @@ def main():
     parser.add_argument("--input", required=True, help="推文 HTML 或 Markdown 文件路径")
     parser.add_argument("--title", required=True, help="文章标题")
     parser.add_argument("--vault-dir", default=os.environ.get("OBSIDIAN_GZH_VAULT", str(DEFAULT_VAULT_DIR)), help="Obsidian 知识库根目录")
-    parser.add_argument("--account", default="奇点造物所", help="公众号名称（奇点造物所 / 青川的孕期日记）")
-    parser.add_argument("--folder", default="", help="归档子目录，默认按账号自动映射")
+    parser.add_argument("--account", default="本公众号", help="公众号名称")
+    parser.add_argument("--folder", default=os.environ.get("OBSIDIAN_GZH_FOLDER", "02-已发布推文专栏"), help="归档子目录")
     parser.add_argument("--date", default="", help="发布或成稿日期 YYYY-MM-DD")
     parser.add_argument("--cover", default="", help="可选封面图本地路径")
     parser.add_argument("--status", default="已推送草稿箱", help="文章状态")
@@ -531,10 +531,8 @@ def main():
     parser.add_argument("--overwrite", action="store_true", help="若已存在同名笔记则覆盖更新")
     args = parser.parse_args()
 
-    folder = args.folder
-    if not folder:
-        folder = "03-青川的孕期日记" if "青川" in args.account or "孕" in args.account else "02-已发布推文专栏"
-    category = args.category or ("母婴孕产 / 育儿避坑" if folder == "03-青川的孕期日记" else "开源工具 / AI 实战")
+    folder = args.folder or "02-已发布推文专栏"
+    category = args.category or "开源工具 / AI 实战"
 
     archive_article(
         input_path=Path(args.input).resolve(),

@@ -27,6 +27,7 @@
   <a href="#features">Features</a> •
   <a href="#quick-start">Quick Start</a> •
   <a href="#installation">Installation</a> •
+  <a href="#acknowledgements">Acknowledgements</a> •
   <a href="#contact">Contact</a>
 </p>
 
@@ -117,7 +118,7 @@ Before using automated draft publishing, open the official WeChat backend to ena
 2. Copy your **`AppID`** and generate/copy your **`AppSecret`** (shown once upon reset—store it safely);
 3. Add your machine's public IP to the **API IP Whitelist** (run `curl ifconfig.me` in terminal to check; missing/changed IPs trigger error `40164`);
    > 📖 New to WeChat Official Account setup? See the official [WeChat Official Account Dev Guide](https://developers.weixin.qq.com/doc/subscription/guide/dev/) and [Access Token & IP Whitelist Docs](https://developers.weixin.qq.com/doc/subscription/api/base/api_getaccesstoken.html).
-4. Install dependencies (`pip3 install -r requirements.txt`), copy [`config.example.json`](gzh-article-pipeline/references/config.example.json) to `config.json` with your `appid` and `appsecret` (or export `WECHAT_APPID` / `WECHAT_APPSECRET`).
+4. Install dependencies (`pip3 install -r requirements.txt`), copy [`config.example.json`](gzh-article-pipeline/references/config.example.json) to `config.json`, and fill in your `appid`, `appsecret`, and `default_author` (optionally add your own `mp_profile` if you want your WeChat Official Account profile card auto-appended; otherwise skipped safely—or export `WECHAT_APPID` / `WECHAT_APPSECRET`).
 
 <details>
 <summary><strong>Manual Install, Multi-Agent Paths, Tiered Requirements & Repo Tree</strong></summary>
@@ -146,11 +147,22 @@ gzh-article-pipeline/
 │   ├── scripts/                              # upload_to_wechat / upload_newspic / validate_article / gemini_web_bridge
 │   └── references/                           # topic_selection / writing_playbook / visual_system / olive_journal_template
 ├── wechat-content-analysis/                  # Standalone analytics & burst-ratio skill
-├── aihot/                                    # Linked skill: real-time 24h AI news & daily radar (MIT · Virxact / khazix-skills)
+├── aihot/                                    # Linked skill: real-time 24h AI news & daily radar (MIT · Virxact / KKKKhazix)
 └── last30days/                               # Linked skill: 30-day HN/Reddit/V2EX/GitHub research engine (MIT · mvanhorn/last30days-skill, Python 3.12+)
 ```
 
 </details>
+
+---
+
+## Acknowledgements
+
+This repository bundles two third-party open-source skills for cross-checking **24h breaking AI news × 30-day community discussions**. **Neither skill is authored by us**—we preserve their original source files and MIT licenses with full gratitude to the original creators:
+
+- **`aihot`** by **[Virxact (@KKKKhazix)](https://github.com/KKKKhazix/khazix-skills)** — Real-time AI news, story threads, and daily briefings.
+  - Upstream repo: <https://github.com/KKKKhazix/khazix-skills> (powered by [KKKKhazix/AIHOT](https://github.com/KKKKhazix/AIHOT) · [aihot.news](https://aihot.news) · MIT License)
+- **`last30days`** by **[mvanhorn](https://github.com/mvanhorn)** — Multi-platform 30-day community research & engagement-scoring engine across Hacker News, Reddit, YouTube, GitHub, V2EX, Juejin, and more.
+  - Upstream repo: <https://github.com/mvanhorn/last30days-skill> (MIT License)
 
 ---
 

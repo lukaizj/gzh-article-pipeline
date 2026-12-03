@@ -303,7 +303,7 @@ def main():
     parser.add_argument("--refresh", action="store_true", help="强制刷新所有缓存")
     args = parser.parse_args()
 
-    cache_dir = os.path.expanduser("~/.gemini/antigravity/scratch")
+    cache_dir = os.environ.get("WECHAT_MP_CACHE_DIR") or os.path.expanduser("~/.cache/wechat-content-analysis")
     os.makedirs(cache_dir, exist_ok=True)
     cache_file = os.path.join(cache_dir, "all_analyzed_articles.json")
 
@@ -616,10 +616,12 @@ def export_empirical_profile(overview, analyzed_articles, tier_high, tier_mid, t
     with open(out_file1, "w", encoding="utf-8") as f:
         json.dump(profile_data, f, ensure_ascii=False, indent=2)
 
-    # 2. 同步保存到 gzh-article-pipeline/references (本地配置及 codex 路径)
+    # 2. 同步保存到 gzh-article-pipeline/references (多宿主通用路径)
     target_dirs = [
         os.path.expanduser("~/.gemini/config/skills/gzh-article-pipeline/references"),
-        os.path.expanduser("~/.codex/skills/gzh-article-pipeline/references")
+        os.path.expanduser("~/.codex/skills/gzh-article-pipeline/references"),
+        os.path.expanduser("~/.claude/skills/gzh-article-pipeline/references"),
+        os.path.expanduser("~/.agents/skills/gzh-article-pipeline/references"),
     ]
     saved_paths = [out_file1]
     for p_dir in target_dirs:

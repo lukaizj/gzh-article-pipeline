@@ -27,6 +27,7 @@
   <a href="#核心能力-features">核心能力</a> •
   <a href="#快速上手-quick-start">快速上手</a> •
   <a href="#安装配置-installation">安装配置</a> •
+  <a href="#鸣谢与联动-skill-acknowledgements">致谢联动</a> •
   <a href="#交流支持-contact">交流支持</a>
 </p>
 
@@ -117,7 +118,7 @@
 2. 获取 **`AppID`（开发者 ID）** 与 **`AppSecret`（开发者密钥）**（若从未生成或忘记，点击“生成/重置”，该密钥仅展示一次请妥善保存）；
 3. 添加 **API IP 白名单**：把你运行脚本的电脑公网 IP 填进白名单（本机终端运行 `curl ifconfig.me` 即可看到当前公网 IP；不填或换网后会触发 `40164` 报错）；
    > 📖 不懂如何开通与配置？可直接对照微信官方 [公众号开发接入指南](https://developers.weixin.qq.com/doc/subscription/guide/dev/) 与 [获取凭据及 IP 白名单说明](https://developers.weixin.qq.com/doc/subscription/api/base/api_getaccesstoken.html)。
-4. 安装依赖并写入密钥：运行 `pip3 install -r requirements.txt`，把 [`config.example.json`](gzh-article-pipeline/references/config.example.json) 复制为同目录下的 `config.json` 填入 `appid` 和 `appsecret`（或直接让 AI 帮你填，也可设为环境变量 `WECHAT_APPID` / `WECHAT_APPSECRET`）。
+4. 安装依赖并写入密钥：运行 `pip3 install -r requirements.txt`，把 [`config.example.json`](gzh-article-pipeline/references/config.example.json) 复制为同目录下的 `config.json` 填入你的 `appid`、`appsecret` 与 `default_author`（如需文末自动附带自己的公众号名片，可一并填写 `mp_profile`；未填则自动跳过，不会插入他人名片；也支持环境变量 `WECHAT_APPID` / `WECHAT_APPSECRET`）。
 
 <details>
 <summary><strong>手动安装、多平台路径、运行门槛与目录结构</strong></summary>
@@ -146,11 +147,22 @@ gzh-article-pipeline/
 │   ├── scripts/                              # upload_to_wechat / upload_newspic / validate_article / gemini_web_bridge
 │   └── references/                           # topic_selection / writing_playbook / visual_system / olive_journal_template
 ├── wechat-content-analysis/                  # 独立公众号后台复盘与爆发倍率分析 Skill
-├── aihot/                                    # 联动热点 Skill：AIHOT 中文 24h AI 热点与日报 (MIT · Virxact / khazix-skills)
+├── aihot/                                    # 联动热点 Skill：AIHOT 中文 24h AI 热点与日报 (MIT · Virxact / KKKKhazix)
 └── last30days/                               # 联动社区 Skill：近 30 天 HN/Reddit/V2EX/GitHub 讨论引擎 (MIT · mvanhorn/last30days-skill，需 Python 3.12+)
 ```
 
 </details>
+
+---
+
+## 鸣谢与联动 Skill (Acknowledgements)
+
+本仓库打包了两个用于**“24 小时一手 AI 热点 × 30 天社区真讨论”**交叉选题的联动开源 Skill。**这两个 Skill 均非本仓库作者编写**，仓库内保留了原作者的原始代码与 MIT 开源协议，特此致谢并附上原项目链接：
+
+- **`aihot`**：由 **[Virxact (@KKKKhazix)](https://github.com/KKKKhazix/khazix-skills)** 创作开源 —— 实时追踪 AIHOT 中文 AI 资讯、热点脉络与日报。
+  - 原仓库地址：<https://github.com/KKKKhazix/khazix-skills>（对应 [AIHOT 项目](https://github.com/KKKKhazix/AIHOT) · [aihot.news](https://aihot.news) · MIT License）
+- **`last30days`**：由 **[mvanhorn](https://github.com/mvanhorn)** 创作开源 —— 跨 Hacker News、Reddit、YouTube、GitHub、V2EX、掘金等社区检索近 30 天真实讨论并按互动热度聚合评分。
+  - 原仓库地址：<https://github.com/mvanhorn/last30days-skill>（MIT License）
 
 ---
 

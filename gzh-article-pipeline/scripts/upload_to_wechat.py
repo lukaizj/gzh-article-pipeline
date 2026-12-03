@@ -33,7 +33,7 @@ def find_and_load_config():
 CFG = find_and_load_config()
 DEFAULT_APPID = CFG.get("appid", "")
 DEFAULT_APPSECRET = CFG.get("appsecret", "")
-DEFAULT_AUTHOR = CFG.get("default_author", "奇点造物所")
+DEFAULT_AUTHOR = CFG.get("default_author", "本公众号")
 
 def get_access_token(appid, appsecret):
     """获取 Access Token"""
@@ -209,8 +209,12 @@ def ensure_safe_crop_cover(cover_path):
     return cover_path
 
 def ensure_mp_profile_card(content):
-    """确保正文末尾包含微信官方互动公众号名片 (<mp-common-profile>)，幂等不重复。"""
+    """确保正文末尾包含微信官方互动公众号名片 (<mp-common-profile>)，幂等不重复；未配置 biz_id 时跳过。"""
     if "mp-common-profile" in content:
+        return content
+
+    profile_cfg = CFG.get("mp_profile", {})
+    if not isinstance(profile_cfg, dict) or not profile_cfg.get("biz_id"):
         return content
 
     ref_dir = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "references"))
@@ -218,8 +222,9 @@ def ensure_mp_profile_card(content):
         sys.path.insert(0, ref_dir)
     from olive_journal_template import mp_profile_card
 
-    profile_cfg = CFG.get("mp_profile", {})
-    card_html = mp_profile_card(**profile_cfg) if profile_cfg else mp_profile_card()
+    card_html = mp_profile_card(**profile_cfg)
+    if not card_html:
+        return content
     trailing_re = re.compile(r'(<p[^>]*display:\s*none[^>]*>\s*<mp-style-type[^>]*></mp-style-type>\s*</p>\s*)$', re.I)
     if trailing_re.search(content):
         return trailing_re.sub(card_html + r"\1", content, count=1)
@@ -300,7 +305,8 @@ def main():
         before_has = "mp-common-profile" in content
         content = ensure_mp_profile_card(content)
         if not before_has and "mp-common-profile" in content:
-            print("✓ 已自动在文末附加「奇点造物所」微信官方公众号名片 (<mp-common-profile>)")
+            profile_name = CFG.get("mp_profile", {}).get("nickname") or args.author
+            print(f"✓ 已自动在文末附加「{profile_name}」微信官方公众号名片 (<mp-common-profile>)")
 
     if len(title) > 26:
         print(f"\n⚠️  [标题预警] 当前标题共 {len(title)} 个字符，超过 26 字符上限！")
@@ -345,7 +351,7 @@ def main():
 
             vault_dir = Path(args.obsidian_vault).expanduser()
             if vault_dir.exists():
-                folder_name = "03-青川的孕期日记" if ("青川" in args.author or "孕" in args.author) else "02-已发布推文专栏"
+                folder_name = CFG.get("obsidian_folder") or os.environ.get("OBSIDIAN_GZH_FOLDER") or "02-已发布推文专栏"
                 archive_article(
                     input_path=Path(html_path),
                     title=title,

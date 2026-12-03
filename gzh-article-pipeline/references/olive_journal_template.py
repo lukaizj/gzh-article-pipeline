@@ -5,9 +5,30 @@ gzh-article-pipeline 经典「橄榄手记 (theme-olive-journal)」标准版式�
 包含段落、PART标题、暗夜卡片、蓝边引言、深色终端、细线表格与 100% <span leaf=""> 校验封装
 """
 
+import json
 import os
 import re
 from html.parser import HTMLParser
+
+
+def _load_template_config():
+    """读取可选的 references/config.json（未配置时安全降级为空字典）。"""
+    here = os.path.dirname(os.path.abspath(__file__))
+    for candidate in (
+        os.path.join(here, "config.json"),
+        os.path.join(os.getcwd(), "config.json"),
+        os.path.join(os.getcwd(), "references", "config.json"),
+    ):
+        if os.path.exists(candidate):
+            try:
+                with open(candidate, "r", encoding="utf-8") as f:
+                    return json.load(f)
+            except Exception:
+                pass
+    return {}
+
+
+_TEMPLATE_CFG = _load_template_config()
 
 def leaf(text):
     return f'<span leaf="">{text}</span>'
@@ -194,22 +215,30 @@ def github_portal_card(github_url, online_mirror=None, stars="100,000+", forks="
 </section>'''
 
 DEFAULT_MP_PROFILE = {
-    "biz_id": "MzY4NzMyNzUzNg==",
-    "nickname": "奇点造物所",
-    "headimg": "http://mmbiz.qpic.cn/sz_mmbiz_png/zO3RVuZnibkbWO0v0YMTJhauOaYFMDSVyPn9ZmLDbj7AGFdnTEthOumdE1Aj7aqOBj2D9UumymIaVSFTQWBnCK9LcbVbWic1Ub6ljhvPEwj60/0?wx_fmt=png",
-    "signature": "大数据运维老兵的数字工具箱。用工程视角，带你淘好用的 AI 与生产力黑科技。关注我，少交智商税。",
+    "biz_id": "",
+    "nickname": "",
+    "headimg": "",
+    "signature": "",
 }
 
 def mp_profile_card(
-    biz_id=DEFAULT_MP_PROFILE["biz_id"],
-    nickname=DEFAULT_MP_PROFILE["nickname"],
-    headimg=DEFAULT_MP_PROFILE["headimg"],
-    signature=DEFAULT_MP_PROFILE["signature"],
+    biz_id="",
+    nickname="",
+    headimg="",
+    signature="",
 ):
     """
     微信官方原生公众号名片 (<mp-common-profile>)
     固定置于文章最底部，读者可直接点击卡片关注公众号。
+    优先读取传入参数或 references/config.json 中的 mp_profile；未配置 biz_id 时返回空字符串，避免误插他人名片。
     """
+    cfg_profile = _TEMPLATE_CFG.get("mp_profile", {}) if isinstance(_TEMPLATE_CFG, dict) else {}
+    biz_id = (biz_id or cfg_profile.get("biz_id", "") or "").strip()
+    if not biz_id:
+        return ""
+    nickname = nickname or cfg_profile.get("nickname", "") or _TEMPLATE_CFG.get("default_author", "") or "本公众号"
+    headimg = headimg or cfg_profile.get("headimg", "")
+    signature = signature or cfg_profile.get("signature", "")
     return (
         f'<section style="margin-top:24px;" nodeleaf="">'
         f'<mp-common-profile class="js_uneditable custom_select_card mp_profile_iframe" '
@@ -251,19 +280,22 @@ def official_portal_card(
 </section>'''
 
 def outro_follow_card(
-    author="奇点造物所",
+    author=None,
     tagline="平时主要分享最新的 AI 时效资讯、小白一看就懂的 AI 实用玩法，偶尔也会挑顺手的效率工具，觉得有用可以点卡片关注。",
     include_mp_profile=True,
 ):
     """
-    底部关注与互动卡片（默认同步附带微信官方公众号名片）
+    底部关注与互动卡片（当 config.json 配置了 mp_profile.biz_id 时自动附带微信官方公众号名片）
     """
+    author = author or (_TEMPLATE_CFG.get("default_author") if isinstance(_TEMPLATE_CFG, dict) else "") or "本公众号"
     follow_box = f'''<section style="margin-top:28px;padding:18px 20px;background:#f7f8f4;border-radius:8px;border:1px solid #bfc1b7;text-align:center;font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,sans-serif;">
   <p style="margin:0 0 6px;font-size:14px;font-weight:800;color:#23251d;"><span leaf="">欢迎关注「{author}」</span></p>
   <p style="margin:0;font-size:12px;line-height:1.8;color:#65675e;"><span leaf="">{tagline}</span></p>
 </section>'''
     if include_mp_profile:
-        return follow_box + "\n" + mp_profile_card(nickname=author)
+        card_html = mp_profile_card(nickname=author)
+        if card_html:
+            return follow_box + "\n" + card_html
     return follow_box
 
 def lead_magnet_card(*args, **kwargs):

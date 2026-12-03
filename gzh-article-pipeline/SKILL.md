@@ -34,8 +34,8 @@ description: >-
 ### 阶段零：爆款选品准则与高转化选题引擎 (模式 A 专用)
 > 🚨 **渐进加载指令**：执行本阶段前，必须调用 `view_file` 查阅 `references/topic_selection.md`（包含 GhostTrack 2万读、GhostDownloader 7.2千读实战模型、六道立项生死门、平台版权防火墙与**【死刑复核机制】**）。
 > 🔥 **AI 热点双引擎强制联查规则（`aihot` × `last30days` 双结合 · 2026-12-03 新增）**：凡涉及 **“AI 热点 / 今天新出什么 AI 工具 / 最近 AI 圈大事”** 选题，**严禁只凭普通网页搜索或记忆拼凑**，必须严格执行两步联查：
-> 1. **实时首发雷达（`~/.agents/skills/aihot`）**：读取 `aihot` 的 `latest` / `hot` / `daily` 与对应事件 `stories` 脉络，锁定**过去 24 小时真实发生的一手 AI 发布与精确北京时间**；
-> 2. **社区真热度与槽点雷达（`~/.agents/skills/last30days`）**：遵循 `last30days` 运行契约，运行 `--discover "AI"` 或针对 `aihot` 候选词运行 `last30days.py`（`--plan - --emit=compact`），穿透拉取 HN / YouTube / Reddit / GitHub / V2EX / 掘金近 30 天真实播放量、讨论热度与一线翻车吐槽，筛掉“只有大厂通稿、大众毫不关心”的假热点，提炼出带**真实槽点与实操对比角度**的高转化选题。
+> 1. **实时首发雷达（已安装的 `aihot` Skill）**：按 `aihot/SKILL.md` 读取 `latest` / `hot` / `daily` 与对应事件 `stories` 脉络，锁定**过去 24 小时真实发生的一手 AI 发布与精确北京时间**；
+> 2. **社区真热度与槽点雷达（已安装的 `last30days` Skill）**：按 `last30days/SKILL.md` 与 `references/runtime.md` 运行契约，执行 `--discover "AI"` 或针对 `aihot` 候选词运行 `last30days.py`（`--plan - --emit=compact`），穿透拉取 HN / YouTube / Reddit / GitHub / V2EX / 掘金近 30 天真实播放量、讨论热度与一线翻车吐槽，筛掉“只有大厂通稿、大众毫不关心”的假热点，提炼出带**真实槽点与实操对比角度**的高转化选题。
 > 🛰️ **实证数据雷达与推荐流生存预测 (Empirical Viability Gatekeeper)**：优先读取 `references/account_empirical_profile.json`（由数据诊断工具自动生成）。
 > - **若文件存在**：提取本号常读私域基准线（如 105~157 阅）、近期爆款冠军（如《旧iPad别扔》4,082阅/85.9%推荐）、以及近期熔断题材黑名单（如百度网盘加速/小号反查等零推荐案例）。对当前候选选题进行**【公域算法生存率预测】**，凡命中近期熔断模式（如专业度过高/公域CTR低）的选题，必须强制要求标题降维泛化或一票否决！
 > - **若文件不存在**：优雅降级（Graceful Fallback），直接遵循 `references/topic_selection.md` 静态规则执行，流程绝不中断。
@@ -88,7 +88,7 @@ description: >-
    - **拒绝同质化大头模板**：严禁每篇套用同一个“左两行字 + 右墨镜大头”构图！必须依据正文真实剧情定制专属对比实景（如 *拔掉网线本地切发票*、*浏览器泄密 vs U盘双钥匙金库*、*长视频进度条海洋 vs 跟拍卡片*、*吵闹录音笔 vs 点哪句听哪句会议台*），兼顾暴漫火柴人张力与软件真实交互；
    - **文案去极客化 + 高 `eCPM` 锚点**：封面标题与色带严禁写 `GitHub / 开源 / 万星 / KDBX`，只放普通人痛点与金钱/安全/职场收益；
    - **原生 `21:9` 满版直出（零左右留白）**：优先调用 `gemini_web_bridge.py` 直出原生 `21:9`（`1024×434`）edge-to-edge 满版图（元素铺满左右边缘，禁止左右拼接纯色边条或留白边框），推送时加 `--no-safe-crop` 保留满版视觉；正文配图结合实机截图与清爽浅底插图。
-3. **内联 HTML 组装与版式保底原则（严禁牺牲视觉排版）**：调用 `references/olive_journal_template.py`（橄榄手记），**必须完整保留清晰的手机阅读视觉节奏**（默认纯中文 `01/02/03` 分节大标题 `section_title(num, title)` 去掉冗余 `PART`/英文副标 + `hl`/`strong`/`code_inline` 重点标注 + `comparison_table` + `divider` + 蓝边提醒卡片 `quote_card`），同时在正文散文段落保持真人口语自然语序；文末固定保留开源传送门（`github_portal_card`）、底部引导块（`outro_follow_card`）及 **「奇点造物所」微信官方互动账号名片（`mp_profile_card()` / `<mp-common-profile>`）**；推送脚本 `upload_to_wechat.py` 亦会在上传前自动检测并在文末兜底插入该公众号名片（幂等不重复）。🚨 **严禁在正文顶部添加 header_meta 或任何重复标题/作者元信息块**（微信自带官方置顶大标题），**严禁在文末（尤其是 `github_portal_card` 与 `outro_follow_card` 之间）添加任何评论区引导提问段落（如“平时你遇到过吗/欢迎在评论区聊聊你的经历”）、连载预告（SERIES PREVIEW）、留言区互动话题（`interactive_cta_card`）或一键复制微信群安利词（FORWARDING TEMPLATE）**；
+3. **内联 HTML 组装与版式保底原则（严禁牺牲视觉排版）**：调用 `references/olive_journal_template.py`（橄榄手记），**必须完整保留清晰的手机阅读视觉节奏**（默认纯中文 `01/02/03` 分节大标题 `section_title(num, title)` 去掉冗余 `PART`/英文副标 + `hl`/`strong`/`code_inline` 重点标注 + `comparison_table` + `divider` + 蓝边提醒卡片 `quote_card`），同时在正文散文段落保持真人口语自然语序；文末固定保留开源传送门（`github_portal_card`）及底部引导块（`outro_follow_card`）；若 `references/config.json` 已配置个人 `mp_profile.biz_id`，由 `mp_profile_card()` / `upload_to_wechat.py` 自动附带用户自己的微信官方互动账号名片（未配置时跳过，严禁硬编码第三方名片）。🚨 **严禁在正文顶部添加 header_meta 或任何重复标题/作者元信息块**（微信自带官方置顶大标题），**严禁在文末（尤其是 `github_portal_card` 与 `outro_follow_card` 之间）添加任何评论区引导提问段落（如“平时你遇到过吗/欢迎在评论区聊聊你的经历”）、连载预告（SERIES PREVIEW）、留言区互动话题（`interactive_cta_card`）或一键复制微信群安利词（FORWARDING TEMPLATE）**；
 4. **格式与 9 项质量合规门禁**：运行 `LeafWrapper` 与 `LeafValidator` 确保 100% `<span leaf="">` 包裹，且必须执行 `python3 scripts/validate_article.py --input "<HTML路径>" --title "<标题>"`（常规精简流默认 `--profile standard`，若用户明确要求详尽深度图解可传 `--profile deep` 放宽至 `1000~2200` 字）彻底通过后方可推送草稿箱；封面图须对照 `references/visual_system.md` 五节完成 7 维出图终检。
 
 ---
@@ -97,12 +97,12 @@ description: >-
 排版与图片准备就绪后，直接运行发布脚本（均位于本 Skill 目录下的 `scripts/`），并执行**发文时段门禁调度器**：
 
 ```bash
-# 模式 A：首次推送到草稿箱（新建草稿）
+# 模式 A：首次推送到草稿箱（新建草稿；--author 可省略以读取 config.json 的 default_author）
 python3 scripts/upload_to_wechat.py \
   --html "<排版好的HTML绝对路径>" \
   --images-dir "<图片所在目录>" \
   --title "<文章标题（严格<=26字）>" \
-  --author "奇点造物所" \
+  --author "<你的公众号名称>" \
   --digest "<80~120字以内的四要素痛点摘要>" \
   --cover "<封面图绝对路径>"
 
@@ -111,7 +111,7 @@ python3 scripts/upload_to_wechat.py \
   --html "<本地重新编译的完整HTML路径>" \
   --images-dir "<图片所在目录>" \
   --title "<更新后的标题（严格<=26字）>" \
-  --author "奇点造物所" \
+  --author "<你的公众号名称>" \
   --digest "<更新后的摘要>" \
   --update-draft "<已有草稿的 media_id>" \
   --cover "<新封面路径（若封面未改可使用 --reuse-thumb <已有thumb_id>）>"
@@ -151,7 +151,7 @@ python3 scripts/upload_newspic.py \
 5. 🚨 **行内高亮防折断**：`hl()` 仅限 10 字以内短词，跨行长句严禁套用边框高亮；
 6. 🚨 **生图原生中文**：Prompt 必须显式声明中文文本，严禁使用英文占位符；
 7. 🚨 **封面 2.35:1 居中防切字**：所有文字元素严格收敛在垂直 18%~83% 安全视窗内；
-8. 🚨 **严禁正文重复标题与伪 AI 装饰（消灭双重标题 + 禁止开头提前泄底）**：微信公众平台文章在移动端与桌面端已自带官方置顶大标题、作者名与发布日期。正文顶部**绝对严禁**再次添加任何重复的 `header_meta`、`h1` 标题块、专栏标签或『文 / 奇点造物所 • 阅读时间...』！正文前 3 句负责**勾住痛点与价值悬念，绝对严禁一上来就把软件英文真名、GitHub 地址或全部答案一次性抖干净**（防止读者 40 秒收藏退出拉垮完读率），关键答案、山寨避坑与正版渠道递进放到中后段揭晓！
+8. 🚨 **严禁正文重复标题与伪 AI 装饰（消灭双重标题 + 禁止开头提前泄底）**：微信公众平台文章在移动端与桌面端已自带官方置顶大标题、作者名与发布日期。正文顶部**绝对严禁**再次添加任何重复的 `header_meta`、`h1` 标题块、专栏标签或『文 / 你的公众号 • 阅读时间...』！正文前 3 句负责**勾住痛点与价值悬念，绝对严禁一上来就把软件英文真名、GitHub 地址或全部答案一次性抖干净**（防止读者 40 秒收藏退出拉垮完读率），关键答案、山寨避坑与正版渠道递进放到中后段揭晓！
 9. 🚨 **严禁放置“后台回复暗号/读者福利领取”诱饵卡片（彻底杜绝套路化引流）**：技术极客和打工人最反感“文章写一半藏一手、逼人后台回复暗号领网盘”的营销套路。文章中**绝对严禁**使用 `lead_magnet_card` 或任何引导读者“关注公众号后台回复XXX领取资料包/安装包/整合包”的卡片！所有开源项目地址、官方镜像站、使用命令必须在正文和 GitHub 传送门卡片中全盘坦荡交付，零套路、直接给，保持技术内刊的高级、克制与纯粹，靠真价值激发自然关注与收藏！
 10. 🚨 **公域 CTR 与高完读拆短排版四军规**：
     ① 标题严禁黑话，必须与正文兑现的内容 100% 对齐；
@@ -159,7 +159,7 @@ python3 scripts/upload_newspic.py \
     ③ 每 **300～500 字** 安排一个具体案例、操作步骤、对比表或金句卡片；**每隔约 300 字配一张相关图片**（优先直观实机截图/常规图文，并可点缀 1～2 张表情包提活人感）；
     ④ **结尾收得轻**（1～2 句简练总结 + 一个小行动或轻互动），严禁 09:30~11:30 早会黑洞群发，锁定 07:00~07:20 战神档。
 11. 🚨 **绝对禁用违禁词、紧急诱导词与高敏风险把关（死刑词库）**：全流程（标题、摘要、正文、配图 Prompt、选题汇报）**绝对严禁出现词语『逼氪』**！同时严禁「`速看 / 马上删 / 再不看就没了 / 惊呆了`」等紧迫诱导词与「震惊体 / 绝绝子」低幼网梗，改用具体生活化痛点（如“年费扣费、弹窗限速、锁死功能、强制掏钱”）；凡涉医疗养生（含中医典籍如倪海厦相关内容）、财经证券或未证实爆料，必须标注信源并在正文做理性参考免责边界，严禁给出绝对医疗/投资断言。
-12. 🚨 **文末强制植入公众号互动名片（`<mp-common-profile>`）**：今后所有推送文章的末尾，必须固定放置「**奇点造物所**」微信官方互动账号名片（`data-id="MzY4NzMyNzUzNg=="`），优先由 `olive_journal_template.outro_follow_card()` / `mp_profile_card()` 生成，并由 `upload_to_wechat.py` 在推送前自动兜底校验补全；从微信 `draft/get` 接口回读校验时必须显式设置 `resp.encoding = "utf-8"` 防止误判乱码。
+12. 🚨 **文末按个人配置插入公众号互动名片（`<mp-common-profile>`）**：若用户在 `references/config.json` 中配置了 `mp_profile.biz_id`，推送前由 `olive_journal_template.outro_follow_card()` / `mp_profile_card()` 生成并用 `upload_to_wechat.py` 自动兜底校验补全（未配置 `biz_id` 时自动跳过，严禁填入无关账号名片）；从微信 `draft/get` 接口回读校验时必须显式设置 `resp.encoding = "utf-8"` 防止误判乱码。
 13. 🚨 **文末严禁任何“欢迎在评论区聊聊/留言区提问”沉重长段引导**：`github_portal_card` 之后接极轻的 1～2 句收尾总结与行动建议，直接衔接 `outro_follow_card` 与 `<mp-common-profile>` 公众号名片。
 
 ---

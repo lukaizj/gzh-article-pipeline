@@ -27,6 +27,9 @@ if script_dir not in sys.path:
     sys.path.insert(0, script_dir)
 import upload_to_wechat as uw
 
+# Cross-platform browser bridge (macOS osascript / Windows Playwright CDP)
+import chrome_bridge as bridge
+
 
 def build_safe_newspic_cover(src_path: str, dst_path: str, sim_path: str = "", seed: int = 42) -> str:
     """[已弃用兜底模式] 仅当无 Chrome 会话无法做网页过水保存时，把中心视觉缩进 42% 安全区。"""
@@ -93,21 +96,7 @@ def build_safe_newspic_cover(src_path: str, dst_path: str, sim_path: str = "", s
 
 
 def _run_mp_tab_js(js_code: str) -> str:
-    b64_js = base64.b64encode(js_code.encode("utf-8")).decode("ascii")
-    as_script = f'''
-    tell application "Google Chrome"
-        repeat with aWindow in every window
-            repeat with aTab in every tab of aWindow
-                if (URL of aTab) contains "mp.weixin.qq.com" then
-                    return execute aTab javascript "eval(new TextDecoder().decode(Uint8Array.from(atob('{b64_js}'), c => c.charCodeAt(0))))"
-                end if
-            end repeat
-        end repeat
-        return "NO_MP_TAB"
-    end tell
-    '''
-    res = subprocess.run(["osascript", "-e", as_script], capture_output=True, text=True)
-    return res.stdout.strip()
+    return bridge.run_mp_tab_js(js_code)
 
 
 def finalize_newspic_via_chrome_web(title: str) -> dict:
@@ -156,61 +145,30 @@ def finalize_newspic_via_chrome_web(title: str) -> dict:
         f"&action=edit&type=77&isMul=1&appmsgid={app_id}&token={token}&lang=zh_CN"
     )
 
-    as_open = f'''
-    tell application "Google Chrome"
-        tell front window
-            make new tab with properties {{URL:"{edit_url}"}}
-        end tell
-    end tell
-    '''
-    subprocess.run(["osascript", "-e", as_open], check=True)
+    page = bridge.open_tab(edit_url)
 
     # 先等待编辑器加载出封面修改入口并触发 3:4 裁剪确认（解决 API 默认生成 16:9 导致手机/首页竖卡被放大裁切）
     cropped_ok = False
     for _ in range(18):
         time.sleep(0.8)
-        as_open_crop = f'''
-        tell application "Google Chrome"
-            repeat with aWindow in every window
-                repeat with aTab in every tab of aWindow
-                    if (URL of aTab) contains "appmsgid={app_id}" then
-                        return execute aTab javascript "(() => {{
+        o_res = bridge.execute_on_tab_by_url("appmsgid=" + str(app_id), """(() => {
                             const mod = document.querySelector('#js_cover_area .js_modifyCover');
                             const saveBtn = Array.from(document.querySelectorAll('button')).find(b => (b.innerText || '').includes('保存为草稿'));
                             if (!mod || !saveBtn) return 'WAIT';
                             mod.click();
                             return 'OPENED';
-                        }})()"
-                    end if
-                end repeat
-            end repeat
-            return "TAB_GONE"
-        end tell
-        '''
-        o_res = subprocess.run(["osascript", "-e", as_open_crop], capture_output=True, text=True).stdout.strip()
+                        })()""")
         if o_res == "OPENED":
             for _ in range(10):
                 time.sleep(0.5)
-                as_ok_crop = f'''
-                tell application "Google Chrome"
-                    repeat with aWindow in every window
-                        repeat with aTab in every tab of aWindow
-                            if (URL of aTab) contains "appmsgid={app_id}" then
-                                return execute aTab javascript "(() => {{
+                k_res = bridge.execute_on_tab_by_url("appmsgid=" + str(app_id), """(() => {
                                     const dlg = document.querySelector('.cover-edit-dialog');
                                     if (!dlg) return 'WAIT';
-                                    const okBtn = Array.from(dlg.querySelectorAll('button')).find(b => (b.innerText || '').trim() === '\\u786e\\u8ba4');
+                                    const okBtn = Array.from(dlg.querySelectorAll('button')).find(b => (b.innerText || '').trim() === '确认');
                                     if (!okBtn) return 'WAIT';
                                     okBtn.click();
                                     return 'CONFIRMED';
-                                }})()"
-                            end if
-                        end repeat
-                    end repeat
-                    return "TAB_GONE"
-                end tell
-                '''
-                k_res = subprocess.run(["osascript", "-e", as_ok_crop], capture_output=True, text=True).stdout.strip()
+                                })()""")
                 if k_res == "CONFIRMED":
                     cropped_ok = True
                     time.sleep(2.2)
@@ -223,24 +181,12 @@ def finalize_newspic_via_chrome_web(title: str) -> dict:
     clicked = False
     for _ in range(16):
         time.sleep(0.8)
-        as_click = f'''
-        tell application "Google Chrome"
-            repeat with aWindow in every window
-                repeat with aTab in every tab of aWindow
-                    if (URL of aTab) contains "appmsgid={app_id}" then
-                        return execute aTab javascript "(() => {{
+        c_res = bridge.execute_on_tab_by_url("appmsgid=" + str(app_id), """(() => {
                             const btn = Array.from(document.querySelectorAll('button')).find(b => (b.innerText || '').trim() === '保存为草稿');
                             if (!btn || btn.disabled) return 'WAIT';
                             btn.click();
                             return 'CLICKED';
-                        }})()"
-                    end if
-                end repeat
-            end repeat
-            return "TAB_GONE"
-        end tell
-        '''
-        c_res = subprocess.run(["osascript", "-e", as_click], capture_output=True, text=True).stdout.strip()
+                        })()""")
         if c_res == "CLICKED":
             clicked = True
             break
@@ -252,39 +198,15 @@ def finalize_newspic_via_chrome_web(title: str) -> dict:
         time.sleep(2.5 if cropped_ok else 0.6)
         for _ in range(10):
             time.sleep(0.6)
-            as_chk = f'''
-            tell application "Google Chrome"
-                repeat with aWindow in every window
-                    repeat with aTab in every tab of aWindow
-                        if (URL of aTab) contains "appmsgid={app_id}" then
-                            return execute aTab javascript "document.body.innerText.includes('已保存') ? 'SAVED' : 'SAVING'"
-                        end if
-                    end repeat
-                end repeat
-                return "TAB_GONE"
-            end tell
-            '''
-            s_res = subprocess.run(["osascript", "-e", as_chk], capture_output=True, text=True).stdout.strip()
+            s_res = bridge.execute_on_tab_by_url("appmsgid=" + str(app_id), "document.body.innerText.includes('已保存') ? 'SAVED' : 'SAVING'")
             if s_res == "SAVED":
                 saved_ok = True
                 break
         time.sleep(0.5)
 
     # 关闭临时编辑标签页并刷新首页
-    as_close = f'''
-    tell application "Google Chrome"
-        repeat with aWindow in every window
-            repeat with aTab in every tab of aWindow
-                if (URL of aTab) contains "appmsgid={app_id}" then
-                    close aTab
-                    exit repeat
-                end if
-            end repeat
-        end repeat
-    end tell
-    '''
-    subprocess.run(["osascript", "-e", as_close], capture_output=True)
-    _run_mp_tab_js("if (location.href.includes('home/index')) location.reload(); 'OK'")
+    bridge.close_tab_by_url("appmsgid=" + str(app_id))
+    bridge.reload_mp_tab_if_home()
 
     # 从 home/index 回拉真实生成的 cdn_3_4_url
     fetch_34_js = f"""

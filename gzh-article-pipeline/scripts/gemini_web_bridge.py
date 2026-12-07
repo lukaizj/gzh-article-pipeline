@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Gemini Web Pro 自动化桥接器 (通过 macOS 原生 AppleScript 控制 Chrome 中的 Gemini Pro 会话)
+Gemini Web Pro 自动化桥接器 (通过跨平台浏览器桥接（macOS AppleScript / Windows Playwright CDP）控制 Chrome 中的 Gemini Pro 会话)
 100% 复用用户已登录的 Google One AI Premium (Gemini Advanced / Pro) 权益，无惧 429 API 配额限制。
 """
 
@@ -12,68 +12,18 @@ import base64
 import subprocess
 import requests
 
+# Cross-platform browser bridge (macOS osascript / Windows Playwright CDP)
+import chrome_bridge as bridge
+
 def find_gemini_tab():
-    """在当前运行的所有 Chrome 窗口中查找已打开的 Gemini 标签页，返回 (window_id, tab_idx)"""
-    script = """
-    tell application "Google Chrome"
-        repeat with w in windows
-            set t_idx to 1
-            repeat with t in tabs of w
-                if URL of t contains "gemini.google.com" or title of t contains "Gemini" then
-                    return (id of w as string) & "," & (t_idx as string)
-                end if
-                set t_idx to t_idx + 1
-            end repeat
-        end repeat
-        return "NOT_FOUND"
-    end tell
-    """
-    try:
-        res = subprocess.check_output(["osascript", "-e", script]).decode("utf-8").strip()
-    except Exception as e:
-        raise Exception(f"无法与 Google Chrome 通信: {e}")
+    """Locate or open the Gemini tab via the cross-platform bridge."""
+    return bridge.find_gemini_tab()
 
-    if res != "NOT_FOUND":
-        w, t = res.split(",")
-        return int(w), int(t)
-
-    # 如果没打开，自动在当前窗口打开一个新标签
-    open_script = """
-    tell application "Google Chrome"
-        if (count of windows) is 0 then
-            make new window
-        end if
-        tell front window
-            set newTab to make new tab with properties {URL:"https://gemini.google.com/app"}
-            return (id as string) & "," & (count of tabs as string)
-        end tell
-    end tell
-    """
-    res = subprocess.check_output(["osascript", "-e", open_script]).decode("utf-8").strip()
-    time.sleep(3) # 等待加载
-    w, t = res.split(",")
-    return int(w), int(t)
 
 def execute_js(win_id, tab_idx, js_code):
-    """通过 UTF-8 TextDecoder + Base64 在指定标签页中安全执行 JavaScript"""
-    b64 = base64.b64encode(js_code.encode("utf-8")).decode("ascii")
-    runner = f"""
-    tell application "Google Chrome"
-        try
-            set targetWin to (first window whose id is {win_id})
-            set jsStr to "eval(new TextDecoder().decode(Uint8Array.from(atob('{b64}'), c => c.charCodeAt(0))))"
-            set res to execute tab {tab_idx} of targetWin javascript jsStr
-            return "SUCCESS:::" & (res as string)
-        on error errMsg
-            return "ERROR:::" & errMsg
-        end try
-    end tell
-    """
-    out = subprocess.check_output(["osascript", "-e", runner]).decode("utf-8").strip()
-    if out.startswith("SUCCESS:::"):
-        return True, out[len("SUCCESS:::"):].strip()
-    else:
-        return False, out[len("ERROR:::"):].strip()
+    """Execute JS in the Gemini tab via the cross-platform bridge."""
+    return bridge.execute_js(win_id, tab_idx, js_code)
+
 
 def generate_image_via_gemini_web(prompt, output_file_path, timeout=120):
     """
@@ -85,13 +35,7 @@ def generate_image_via_gemini_web(prompt, output_file_path, timeout=120):
 
     print(f"1. 正在连接 Chrome [窗口 {win_idx}, 标签 {tab_idx}] (Gemini Web Pro)...")
     # 自动导航至纯净新对话，彻底隔离历史残留图片
-    nav_script = f'''
-    tell application "Google Chrome"
-        set w to (first window whose id is {win_idx})
-        set URL of tab {tab_idx} of w to "https://gemini.google.com/app"
-    end tell
-    '''
-    subprocess.run(["osascript", "-e", nav_script], check=True)
+    bridge.navigate_gemini_tab(win_idx, tab_idx, "https://gemini.google.com/app")
     time.sleep(3.5)
 
     # 1. 记录现有图片列表（用于识别新生成的图片）

@@ -126,7 +126,9 @@
 **1. 分级使用门槛**
 - **零配置**：`Python 3.9+` 即可运行 `validate_article.py` 离线质检与 `olive_journal_template.py` 排版。
 - **推草稿箱**：需完成上方「微信开发者平台 AppID / 密钥 / IP 白名单」配置并安装 `pip3 install -r requirements.txt`（`requests`, `Pillow`）。
-- **免密钥复盘 & 429 网页接管**：需 **macOS + Google Chrome**（保持登录 `mp.weixin.qq.com` / `gemini.google.com`）。
+- **免密钥复盘 & 429 网页接管**：需 **Google Chrome**（保持登录 `mp.weixin.qq.com` / `gemini.google.com`）。
+  - **macOS**：原生 AppleScript 直接控制已登录的 Chrome，零额外依赖。
+  - **Windows**：依赖 `playwright`（`pip install playwright`）。推荐以调试模式启动 Chrome 以复用登录态：`chrome.exe --remote-debugging-port=9222 --user-data-dir="<专用配置目录>"`；未开启调试端口时桥接会自动使用独立持久配置目录，首次需手动登录。详见 `gzh-article-pipeline/scripts/chrome_bridge.py`。
 
 **2. 手动安装命令**
 ```bash

@@ -126,7 +126,9 @@ Before using automated draft publishing, open the official WeChat backend to ena
 **1. Tiered Prerequisites**
 - **Zero-Config**: `Python 3.9+` runs `validate_article.py` & `olive_journal_template.py`.
 - **Draft Push**: Complete Step 2 above (`AppID`, `AppSecret`, IP whitelist) + `pip3 install -r requirements.txt` (`requests`, `Pillow`).
-- **Keyless Analytics & `429` Web Failover**: **macOS + Google Chrome** (signed into `mp.weixin.qq.com` / `gemini.google.com`).
+- **Keyless Analytics & `429` Web Failover**: **Google Chrome** (signed into `mp.weixin.qq.com` / `gemini.google.com`).
+  - **macOS**: native AppleScript, zero extra dependencies.
+  - **Windows**: requires `pip install playwright`. Start Chrome with `--remote-debugging-port=9222 --user-data-dir="<dedicated-profile>"` to reuse your login; otherwise a dedicated persistent profile is used (first-run login required). See `gzh-article-pipeline/scripts/chrome_bridge.py`.
 
 **2. Manual CLI Install**
 ```bash

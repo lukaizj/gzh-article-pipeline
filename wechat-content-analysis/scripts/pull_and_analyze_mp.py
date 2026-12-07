@@ -11,6 +11,9 @@
 import subprocess
 import json
 import base64
+
+# Cross-platform browser bridge (macOS osascript / Windows Playwright CDP)
+import chrome_bridge as bridge
 import html
 import time
 import os
@@ -30,24 +33,9 @@ SCENES_MAP = {
 }
 
 def run_chrome_js(js_code):
-    b64_js = base64.b64encode(js_code.encode("utf-8")).decode("ascii")
-    as_script = f'''
-    tell application "Google Chrome"
-        repeat with aWindow in every window
-            repeat with aTab in every tab of aWindow
-                if (URL of aTab) contains "mp.weixin.qq.com" then
-                    return execute aTab javascript "eval(new TextDecoder().decode(Uint8Array.from(atob('{b64_js}'), c => c.charCodeAt(0))))"
-                end if
-            end repeat
-        end repeat
-        return "NO_TAB"
-    end tell
-    '''
-    res = subprocess.run(["osascript", "-e", as_script], capture_output=True, text=True)
-    out = res.stdout.strip()
-    if not out or out == "NO_TAB" or out == "missing value":
-        return None
-    return out
+    """Execute JS in the logged-in WeChat MP tab via the cross-platform bridge."""
+    return bridge.run_chrome_js(js_code)
+
 
 def get_account_overview():
     """获取账号粉丝数、昨日关键指标与30天宏观大盘概览"""

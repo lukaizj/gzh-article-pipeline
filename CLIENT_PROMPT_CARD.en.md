@@ -64,4 +64,4 @@ When diagnosing CTR, completion rate, or share-rate bottlenecks without configur
 - **What does WeChat API error `40164` mean?**
   - Your current public IP is not in the WeChat Official Account IP whitelist. Add your current IP under *Settings & Development ➔ Basic Configuration ➔ IP Whitelist* in the WeChat MP backend.
 - **Can I run QA and analytics without configuring `appid` / `appsecret`?**
-  - **Yes.** `validate_article.py` (offline QA) and `pull_and_analyze_mp.py` (using your logged-in Chrome session on macOS) require zero WeChat API credentials.
+  - **Yes.** `validate_article.py` (offline QA) and `pull_and_analyze_mp.py` (using your logged-in Chrome session via the cross-platform bridge: macOS AppleScript / Windows Playwright) require zero WeChat API credentials.

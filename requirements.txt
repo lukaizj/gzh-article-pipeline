@@ -1,5 +1,9 @@
 requests>=2.31.0
 Pillow>=10.0.0
 
+# Optional, Windows only: cross-platform Chrome bridge (macOS uses osascript)
+# Install with: pip install playwright   (uses the system Chrome, no browser download needed)
+playwright>=1.40.0; sys_platform == "win32"
+
 # Optional: only needed if using Gemini API mode before Chrome Web fallback
 # google-genai>=1.0.0

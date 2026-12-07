@@ -64,4 +64,4 @@
 - **问：遇到报错 `40164` 怎么办？**
   - **答**：这是微信官方接口的 IP 白名单校验。说明您当前公网 IP 发生了变化（如切换了网络或重启了路由），登录公众号后台把当前公网 IP 加入「设置与开发 ➔ 基本配置 ➔ IP白名单」即可恢复。
 - **问：只想做质检和后台数据复盘，不配微信 `appid` / `appsecret` 可以用吗？**
-  - **答**：可以。`validate_article.py` 离线质检与 `pull_and_analyze_mp.py` 后台数据复盘均不需要 `appid` 和 `appsecret`；复盘脚本在 macOS 上直接复用已登录 `mp.weixin.qq.com` 的 Chrome 会话。
+  - **答**：可以。`validate_article.py` 离线质检与 `pull_and_analyze_mp.py` 后台数据复盘均不需要 `appid` 和 `appsecret`；复盘脚本通过跨平台浏览器桥接复用已登录 `mp.weixin.qq.com` 的 Chrome 会话（macOS 原生 AppleScript / Windows Playwright）。

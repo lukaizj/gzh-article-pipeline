@@ -45,7 +45,8 @@ Real articles generated end-to-end by this pipeline and pushed into the WeChat M
 
 ## Features
 
-- **3-Mode Topic Engine (`aihot × last30days`, 6–8 Diverse Picks)**: Supports Auto-Mining, URL-to-Draft, and Cross-Platform Hot-Search Selection for `newspic`. Crosses live `aihot` 24h AI news with `last30days` 30-day community discussions, categorizes picks across `2h / 24h / 7d` windows with rhetorical angles and share rationale, enforces a pre-draft **Title → Outline Confirm** gate, and scores `<= 26` char long-form titles (`< 75/100` rejected) and `<= 20` char `newspic` titles.
+- **3-Mode Topic Engine (`aihot × last30days`, 6–8 Diverse Picks)**: Supports Auto-Mining, URL-to-Draft, and Cross-Platform Hot-Search Selection for `newspic`. Crosses live `aihot` 24h AI news with `last30days` 30-day community discussions, categorizes picks across `2h / 24h / 7d` windows with rhetorical angles and share rationale, and enforces a pre-draft **Title → Outline Confirm** gate.
+- **Human-Voice Title Engine (6 Candidates + Front-15 Gate)**: Chooses title paradigms by goal (**Read Reach vs. Share/Follow**), delivers **6 `<= 26` char candidates** (with diagnosis when polishing old titles), enforces standalone punch in the **first 15 characters**, single-hook compression, and flags rhetorical Q&A clichés or empty clickbait words in `validate_article.py` (`< 75/100` rejected; `<= 20` chars for `newspic`).
 - **"Why Should Regular People Care?" Guardrail & Dual-Pass De-AI Fidelity Check**: Prevents tech/hardware news from reading like a machinery manual (`<= 20%` engineering specs, **`>= 80%` focused on everyday wallet, mobile, travel & long-term human impact**). Runs an independent de-AI colloquial pass strictly cross-checked against primary facts, paired with Olive Journal mobile formatting and `meme_card()` reaction stickers.
 - **Anti-Spoiler Flow & 9-Point QA**: Holds repo names/links out of the first 250 chars to protect completion rates, enforces short paragraphs (`--profile brief/tool_review/standard/deep`), strips duplicate `alt` captions, and scans titles + body in `validate_article.py`.
 - **Logo-Color Torn-Paper Sticker Covers & `429` Failover**: Extracts authentic brand colors directly from the article's target Logos onto warm textured cream paper with torn-paper corners, die-cut white-bordered sticker badges, and bold beginner hooks (plus an Authentic Teaser Frame direct track with `ffmpeg` `.gif` conversion for major announcements); fails over automatically to local Chrome Gemini Web on API `429` quota errors.
@@ -165,6 +166,8 @@ This repository bundles two third-party open-source skills for cross-checking **
   - Upstream repo: <https://github.com/KKKKhazix/khazix-skills> (powered by [KKKKhazix/AIHOT](https://github.com/KKKKhazix/AIHOT) · [aihot.news](https://aihot.news) · MIT License)
 - **`last30days`** by **[mvanhorn](https://github.com/mvanhorn)** — Multi-platform 30-day community research & engagement-scoring engine across Hacker News, Reddit, YouTube, GitHub, V2EX, Juejin, and more.
   - Upstream repo: <https://github.com/mvanhorn/last30days-skill> (MIT License)
+- **`lengyi-title`** by **Lengyi (沃垠AI)** — Inspired the Reach-vs-Share title paradigm split, front-15-character standalone check, single-hook compression, and anti-clickbait oral lexicon integrated into our pipeline.
+  - Upstream repo: <https://github.com/woyin2024/lengyi-title> (MIT License)
 
 ---
 

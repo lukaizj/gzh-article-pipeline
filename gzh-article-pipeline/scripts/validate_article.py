@@ -65,9 +65,15 @@ VIRAL_HOOK_KEYWORDS = [
     "正式推出", "官方推出", "上线", "实测", "小白", "分钟", "看懂", "上手",
     # 大牌锚点 + 具体事件/实测指标钩子（对标分享迷 + 洛洛AI说）
     "开始收费", "收费了", "关闭", "砍", "狠角色", "支持4K", "MB/s", "邀请码", "真不一样", "能救",
-    "选型", "算力", "跑通", "省60%", "不开终端", "非程序员", "元/秒", "指南", "横评", "避坑", "对比", "免费层", "对标",
+    "选型", "算力", "跑通", "跑通了", "省60%", "不开终端", "非程序员", "元/秒", "指南", "横评", "避坑", "对比", "免费层", "对标",
+    "搓了一个", "挖到了", "接管", "太野了", "真香", "真爽", "不限速", "一屏", "不用开会员", "不充会员",
 ]
 FATIGUE_TITLE_PATTERN = re.compile(r"(受够|网页|开会|图糊|别再|每次).{0,14}[？?!！].{0,4}(电脑|手机)?装这(个|款)?(免费|开源)?(AI)?(工具|神器)")
+RHETORICAL_TEMPLATE_PATTERN = re.compile(r".{4,18}[？?].{1,14}(?:换|装|用|试试|直接)")
+EMPTY_CLICKBAIT_WORDS = [
+    "震惊", "揭秘", "不看后悔", "封神了", "逆天了",
+    "天塌了", "颠覆认知", "细思极恐", "惊呆了", "吓尿了",
+]
 
 AI_BUZZWORDS = [
     "赋能", "抓手", "打法", "闭环", "颗粒度", "对齐", "沉淀",
@@ -202,13 +208,26 @@ def score_title_4dim(title: str) -> Tuple[int, str, Dict[str, int], List[str]]:
         dim_b += 5
     dim_b = min(35, dim_b)
 
-    # c. Structure compliance (15)
+    # c. Structure compliance (15) + front-15-char standalone check
     tlen = len(title)
     dim_c = 8 if 15 <= tlen <= 26 else (4 if tlen <= 30 else 0)
     if not jargon_hits and tlen <= 26:
         dim_c += 7
     elif tlen > 26:
         notes.append(f"标题长度 {tlen} 字超过 26 字上限，会被列表折叠截断")
+
+    front15 = title[:15]
+    front15_anchors = PUBLIC_AUDIENCE_KEYWORDS + [
+        "GitHub", "DeepSeek", "Google", "Gemini", "Claude", "Codex",
+        "WorkBuddy", "Qwen", "GLM", "Kimi", "Seedance", "MiniMax", "IDM", "UU远程",
+    ]
+    has_front15_core = (
+        any(k.lower() in front15.lower() for k in front15_anchors)
+        or bool(re.search(r"\d+", front15))
+    )
+    if tlen > 15 and not has_front15_core:
+        dim_c = max(0, dim_c - 5)
+        notes.append("前 15 字未落出明确主体或核心收益，微信列表折叠后难以独立撑住点击")
 
     # d. Viral + High-eCPM template similarity (35)
     is_pure_question = title.endswith(("吗？", "怎么样？", "好不好？"))
@@ -224,11 +243,18 @@ def score_title_4dim(title: str) -> Tuple[int, str, Dict[str, int], List[str]]:
     else:
         if has_emotive_colon or (has_rational_eval and has_metric_or_anchor):
             dim_d += 12
-        if ecpm_hits or has_metric_or_anchor or has_rational_eval or any(w in title for w in ["神作", "神器", "金库", "全免费", "出精华", "狠角色", "开源版", "无水印"]):
+        if ecpm_hits or has_metric_or_anchor or has_rational_eval or any(w in title for w in ["神作", "神器", "金库", "全免费", "出精华", "狠角色", "开源版", "无水印", "太野了", "真香"]):
             dim_d += 11
     if FATIGUE_TITLE_PATTERN.search(title):
-        dim_d = max(6, dim_d - 6)
+        dim_d = max(6, dim_d - 10)
         notes.append("命中高审美疲劳句式（『……？电脑装这免费工具……』），建议改用「具体指标/大牌事件 + 第一人称换新/留白悬念」")
+    elif RHETORICAL_TEMPLATE_PATTERN.search(title):
+        dim_d = max(6, dim_d - 12)
+        notes.append("命中套路反问句式（……？换/装……），建议改为第一人称直述或痛点落地陈述以增强活人感")
+    empty_hits = [w for w in EMPTY_CLICKBAIT_WORDS if w in title]
+    if empty_hits:
+        dim_d = max(0, dim_d - 18)
+        notes.append(f"命中空洞标题党禁用词 {empty_hits}，请替换为具体数字或真人口语感叹")
     dim_d = min(35, dim_d)
 
     total = dim_a + dim_b + dim_c + dim_d
@@ -313,9 +339,14 @@ def run_validation(path: Path, title: str, min_cjk: int, max_cjk: int, profile: 
     if effective_title:
         score, grade, dims, notes = score_title_4dim(effective_title)
         banned_in_title = [w for w in HARD_BANNED_WORDS if w in effective_title]
+        has_title_redline = bool(
+            RHETORICAL_TEMPLATE_PATTERN.search(effective_title)
+            or FATIGUE_TITLE_PATTERN.search(effective_title)
+            or any(w in effective_title for w in EMPTY_CLICKBAIT_WORDS)
+        )
         if len(effective_title) > 26 or banned_in_title:
             status = "fail"
-        elif score < 75:
+        elif score < 75 or has_title_redline:
             status = "warning"
         else:
             status = "pass"

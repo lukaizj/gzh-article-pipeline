@@ -34,13 +34,13 @@ Speech bubble from stick figure in Chinese: "听我的，马上财富自由！"
 
 ### 0. 封面风格 5 选 1 内容路由表（严禁连续两篇撞骨架）
 
-| 题材类型 | 专属封面视觉路线 | 色彩与构图特色 | 代表案例如下 |
+| 题材类型 | 专属封面视觉路线 | 色彩、材质与高级质感提示词关键句 | 代表案例如下 |
 | :--- | :--- | :--- | :--- |
-| **A. 多平台聚合 / 单品大牌工具实测**（真有多个 App 或辨识度 Logo） | **Logo 色谱驱动 × 暖纸撕纸贴纸拼贴风** | `#FAF6EE` 暖纸底 + 从真 Logo 取色的多层撕纸角块与牛皮纸胶带 + 立体白边官网图标矩阵（仅用于真有 Logo 矩阵的软件工具！） | `MyDouyin` 7合1、腾讯 `WorkBuddy`、`Meta×DiPlay`、`CrossDesk` |
-| **B. 真人感短片 / AI 视频生成 / 影视搞笑片段** | **电影剧照满版直出 + 字幕金句风** | 取成片最有戏剧反差的一帧满铺全幅（保留原片影调与真实皮肤，如 KTV 暖紫霓虹），只在下方安全区加 1 句经典黄白双语/电影字幕与极小来源角标，**严禁贴米白边框和黄条贴纸** | Google Flow《KTV 劝考公》短片 |
-| **C. 视频拆解 / 剪辑代码 / 硬核效率工作流** | **暗调工作台 / 胶片时间轴透视风** | `#0B101B` 电影暗蓝黑工作台底 + 发光多轨时间轴（实拍/AI/字幕/音效轨）或激光透视镜头分格 + 左侧高对比纯白+电青主标，呈现专业片场/极客桌面质感 | `rea-video`《逆向一切视频》 |
-| **D. K12 教育 / 学习笔记 / 知识梳理** | **暖阳书桌 / 黑板手绘批注风** | 豆沙黑板绿 `#1E4D3B` 撞暖米白纸页 `#FDFCF7` + 红色批改圈注、手绘知识溯源连线箭头与木质铅笔细节，一看就是作业本/课堂笔记 | `cn-math-taxonomy` 11科查漏图谱 |
-| **E. 大厂突发预热原图 / 深度对比横评 / 观点专栏** | **官方峰值帧直出** 或 **3D 展台 / IP 双分栏 / VS 对决** | 官方爆点原图（Nano Banana 3）同色延展直出；横评用左旧右新 `VS`；大厂深度发布会用 3D 全息展台 | `Nano Banana 3`、`Seedance VS MiniMax` |
+| **A. 多平台聚合 / 单品大牌工具实测**（真有多个 App 或辨识度 Logo） | **Logo 色谱 × 3D 纸艺拼贴风** | `#FAF6EE` 暖纸底 + 真 Logo 取色撕纸或 **3D 立体纸雕微缩场景（`layered 3D paper-cut diorama`, `convincing depth & cast shadows`）** + 立体白边官网图标矩阵 | `MyDouyin`、`WorkBuddy`、`CrossDesk` |
+| **B. 真人感短片 / AI 视频生成 / 影视片段** | **实验杂志光束排版海报风** | 禁直接甩模糊原截图加小气泡！取高对比戏剧光影重构（深炭黑阴影 + **窄光束/色差裂变干扰 `narrow neon light beam / color split` + 非对称杂志大字裁边穿插 + 微弱取景角标**），像杂志专访大片 | Google Flow《KTV 劝考公》短片 |
+| **C. 视频拆解 / 剪辑代码 / 硬核工作流** | **高精 3D 科学解剖 × Octane 体积光** | **严禁画成平面深蓝 PPT 矩形框！** 采用深中性炭黑底 + 中央悬浮 **Octane 3D 光学玻璃解剖核心/棱镜分光切片**（`Octane Render`, `volumetric glow`, `glossy glass refractions`, `scientific hairline crosshairs`） | `rea-video`《逆向一切视频》 |
+| **D. K12 教育 / 学习方法 / 知识体系** | **奢华复古编辑插画风** | **严禁廉价卡通黑板与方格作业本！** 采用莫兰迪暖奶油 `#F3EDE2` 撞鼠尾草绿 `#4C6B5D` 雕塑感建筑隐喻（如盘旋知识阶梯与微小仰望人物 + `tactile fine-art paper texture`, `soft diffused morning light`, `subtle film grain`） | `cn-math-taxonomy` 11科查漏图谱 |
+| **E. 大厂突发预热 / 深度观点 / 横评** | **官方峰值帧直出** 或 **高反差黑白印刷排版** | 官方爆点图同色延展；深度锐评用灰白粗粝油墨黑白排版（`bold black silhouette blocks`, `rough ink edges`, `raw ink print texture`）；横评用左右 `VS` | `Nano Banana 3`、`Seedance VS MiniMax` |
 
 ### 0.1 路线 A 细节规范（仅限有真实 Logo 矩阵的工具文使用）：Logo 色谱撕纸贴纸拼贴风
 > 🏆 **代表定稿样板**：Gemini 4 Neon 多工具拼贴封 / 腾讯 WorkBuddy 翡翠绿拼贴封 / Meta×DiPlay 蓝绿跨界拼贴封 / MyDouyin 七合一平台拼贴封。

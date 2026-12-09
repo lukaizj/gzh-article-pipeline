@@ -47,8 +47,8 @@
 
 - **三轨智能选题 & `aihot × last30days` 双引擎（6～8 个跨风格方案）**：支持「自主规划 / 链接直写 / 全网热搜交叉挑小绿书」三模式；AI 热点强制联动 `aihot` 抓 24 小时首发脉络与 `last30days` 挖 30 天社区真吐槽，按 **`2h 突发 / 24h 发酵 / 7d 长尾`** 三档时间窗输出 **6～8 个带切角标签与转发归因**的选题，写前先过大纲确认门禁；长图文标题 `<= 26` 字四维打分（`< 75` 分打回），贴图标题锁死 `<= 20` 字。
 - **「关我啥事」小白翻译铁律 & 双轮去 AI 味保真复核**：前沿科技/硬核工具新闻禁止写成机器说明书（参数占 `<= 20%`，**`>= 80%` 篇幅直面普通人的钱包、手机体验、出行安全与深远意义**）；成稿前独立跑一轮去 AI 味口语化并逐项反核一手数据不篡改，保留 `01/02/03` 橄榄手记手机节奏与 `meme_card()` 后台实拍梗图。
-- **防剧透短段 & 9 项离线质检**：前 250 字不提前抖出工具名保完读率，锁定 `950~1300` 纯汉字与 2–3 行短段；`validate_article.py` 覆盖标题+正文全链路扫描（含 `--profile brief/standard/deep` 三档字数模式），自动清除图片 `alt` 复制重影。
-- **先锁视觉预设、模型一次融图 `21:9` 封面 & `429` 容灾**：先锁定风格预设（如深空杂志风 / 日系暖阳风 / 官方品牌极光风）并传入官方 Logo 与参考图由模型一次合成为 `21:9` 满版封面，不硬拼切图；API 遇 `429` 限流自动接管本机 Chrome Gemini 网页版出图。
+- **防剧透短段 & 9 项离线质检**：前 250 字不提前抖出工具名保完读率，锁定 `950~1300` 纯汉字与 2–3 行短段；`validate_article.py` 覆盖标题+正文全链路扫描（含 `--profile brief/tool_review/standard/deep` 四档字数与风格模式），自动清除图片 `alt` 复制重影。
+- **品牌 Logo 色谱驱动撕纸贴纸封面 & `429` 容灾**：以暖奶白纸基 + **按正文 Logo 原生取色定制的多层撕纸角块与立体白边贴纸矩阵**为核心识别风格（含“大厂突发原图/动图峰值帧直出”特例轨与 `ffmpeg` 转正文 GIF），拒用千篇一律死黑套模板；API 遇 `429` 限流自动接管本机 Chrome Gemini 网页版原生出图。
 - **小绿书 `3:4` 4K 引擎 & 「一鱼两吃」要点卡片**：摒弃缩略图发虚的细字海报，采用 **「一图一要点：大号结论标题 + 一句白话解释 + 底部 3 枚原文事实标签」** 或真实对比实图（拆结构、不复制画面）；`upload_newspic.py` 自动调本机 Chrome 网页编辑器保存过水激活完整 `cdn_3_4_url`。
 - **免密钥后台复盘与「爆发倍率」黑马识别**：无需 `appid`/`appsecret`，直接复用 Chrome 登录态拉取完读率、推荐流占比、流量主 `eCPM` 与**相对账号常态基线（`max(中位数, 35%×均值)`）的爆发倍率（`>= 5×` 黑马标尺）**，回写经验库校准下期选题。
 
@@ -96,10 +96,10 @@
 | **热搜挑贴图** | `帮我从全网热搜交叉挑 5 个适合做贴图的高点击选题` | 联网交叉核验热榜，过滤风控后按编号秒选 |
 | **写一篇** | `用 gzh-article-pipeline 写这篇：<URL>` | 验活、写稿、配图、9 项质检并推草稿箱 |
 | **发小绿书** | `用 gzh-article-pipeline 发一篇小绿书：<主题>` | 4K 真图实证 + 高反差封面、`<= 20` 字标题、Chrome 过水激活 `cdn_3_4_url` |
-| **离线质检** | `python3 gzh-article-pipeline/scripts/validate_article.py --input article.html --title "标题"` | 零密钥直接输出 9 项质检与标题评分 |
+| **离线质检** | `python3 gzh-article-pipeline/scripts/validate_article.py --input article.html --title "标题" --profile tool_review` | 零密钥直接输出 9 项质检与标题评分（支持 `brief` / `tool_review` / `standard` / `deep`） |
 | **后台复盘** | `python3 wechat-content-analysis/scripts/pull_and_analyze_mp.py --limit 30` | 本机 Chrome 登录 `mp.weixin.qq.com` 即可出数 |
 
-> 不会记参数？直接复制 [`CLIENT_PROMPT_CARD.md`](CLIENT_PROMPT_CARD.md) 里的 6 组大白话指令发给助手即可。
+> 📌 **目录路径提醒**：本仓库外层打包了 `gzh-article-pipeline`、`wechat-content-analysis`、`aihot`、`last30days` 四个子技能目录；主脚本 **`validate_article.py` 与 `SKILL.md` 均位于二层 `gzh-article-pipeline/` 目录内**（完整路径：`gzh-article-pipeline/scripts/validate_article.py`），切勿仅在最外层根目录寻找 `scripts/`。不会记参数？直接复制 [`CLIENT_PROMPT_CARD.md`](CLIENT_PROMPT_CARD.md) 里的 6 组大白话指令发给助手即可。
 
 ---
 

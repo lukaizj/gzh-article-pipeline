@@ -47,8 +47,8 @@ Real articles generated end-to-end by this pipeline and pushed into the WeChat M
 
 - **3-Mode Topic Engine (`aihot × last30days`, 6–8 Diverse Picks)**: Supports Auto-Mining, URL-to-Draft, and Cross-Platform Hot-Search Selection for `newspic`. Crosses live `aihot` 24h AI news with `last30days` 30-day community discussions, categorizes picks across `2h / 24h / 7d` windows with rhetorical angles and share rationale, enforces a pre-draft **Title → Outline Confirm** gate, and scores `<= 26` char long-form titles (`< 75/100` rejected) and `<= 20` char `newspic` titles.
 - **"Why Should Regular People Care?" Guardrail & Dual-Pass De-AI Fidelity Check**: Prevents tech/hardware news from reading like a machinery manual (`<= 20%` engineering specs, **`>= 80%` focused on everyday wallet, mobile, travel & long-term human impact**). Runs an independent de-AI colloquial pass strictly cross-checked against primary facts, paired with Olive Journal mobile formatting and `meme_card()` reaction stickers.
-- **Anti-Spoiler Flow & 9-Point QA**: Holds repo names/links out of the first 250 chars to protect completion rates, enforces short paragraphs (`--profile brief/standard/deep`), strips duplicate `alt` captions, and scans titles + body in `validate_article.py`.
-- **Style-Preset `21:9` Covers & `429` Failover**: Locks a visual mood preset and feeds official brand logos + real photo references straight into native image generation (`21:9` full-bleed) rather than brittle CSS cutouts; fails over automatically to local Chrome Gemini Web on API `429` quota errors.
+- **Anti-Spoiler Flow & 9-Point QA**: Holds repo names/links out of the first 250 chars to protect completion rates, enforces short paragraphs (`--profile brief/tool_review/standard/deep`), strips duplicate `alt` captions, and scans titles + body in `validate_article.py`.
+- **Logo-Color Torn-Paper Sticker Covers & `429` Failover**: Extracts authentic brand colors directly from the article's target Logos onto warm textured cream paper with torn-paper corners, die-cut white-bordered sticker badges, and bold beginner hooks (plus an Authentic Teaser Frame direct track with `ffmpeg` `.gif` conversion for major announcements); fails over automatically to local Chrome Gemini Web on API `429` quota errors.
 - **`3:4` 4K `newspic` Engine & Article-to-Card Repurposing**: Enforces **"one takeaway per card" (bold conclusion headline + plain sentence + 3 factual source tags at the bottom)** and structure-only remixing without copying visuals; `upload_newspic.py` auto-triggers Chrome Web Editor draft-save to activate uncropped `cdn_3_4_url`.
 - **Keyless Analytics & Burst Multiplier Scoring**: No `appid`/`appsecret` needed—`pull_and_analyze_mp.py` reuses your signed-in Chrome session to pull completion, recommendation splits, Ad RPM (`eCPM`), and per-post **burst multiplier (`reads ÷ baseline max(median, 35% × mean)`, `>= 5×` breakout threshold)**.
 
@@ -96,10 +96,10 @@ Real articles generated end-to-end by this pipeline and pushed into the WeChat M
 | **Hot-Search `newspic`** | `Cross-search trending topics and pick 5 high-CTR newspic ideas` | Fetches multi-platform live trends, filters risks, outputs numbered picks |
 | **URL to Draft** | `Use gzh-article-pipeline to write: <URL>` | Verifies repo, drafts, illustrates, runs QA, pushes draft |
 | **Little Green Book** | `Use gzh-article-pipeline to create a newspic post: <topic>` | Real-evidence 4K `3:4` high-CTR cover, `<= 20` char title, Chrome `cdn_3_4_url` check |
-| **Offline QA** | `python3 gzh-article-pipeline/scripts/validate_article.py --input article.html --title "Title"` | Zero-key 9-point check & title scoring |
+| **Offline QA** | `python3 gzh-article-pipeline/scripts/validate_article.py --input article.html --title "Title" --profile tool_review` | Zero-key 9-point check & title scoring (`brief` / `tool_review` / `standard` / `deep`) |
 | **Analytics** | `python3 wechat-content-analysis/scripts/pull_and_analyze_mp.py --limit 30` | Pulls traffic split from signed-in Chrome `mp.weixin.qq.com` |
 
-> Prefer copy-paste prompts? See [`CLIENT_PROMPT_CARD.en.md`](CLIENT_PROMPT_CARD.en.md) ([中文版](CLIENT_PROMPT_CARD.md)).
+> 📌 **Path Note**: This repository bundles four sibling skill folders (`gzh-article-pipeline/`, `wechat-content-analysis/`, `aihot/`, `last30days/`). **`SKILL.md` and `scripts/validate_article.py` live inside the `gzh-article-pipeline/` subfolder** (`gzh-article-pipeline/scripts/validate_article.py`), not at the top-level root. Prefer copy-paste prompts? See [`CLIENT_PROMPT_CARD.en.md`](CLIENT_PROMPT_CARD.en.md) ([中文版](CLIENT_PROMPT_CARD.md)).
 
 ---
 

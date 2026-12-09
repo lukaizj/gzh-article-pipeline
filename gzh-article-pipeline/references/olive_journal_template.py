@@ -342,6 +342,93 @@ def p_editorial(text, align="justify"):
   </section>
 </section>'''
 
+def p_native(text, margin_top=16, align="left"):
+    """
+    轻快原生工具实测正文（对标头部工具号低视觉阻力裸感呼吸风）：
+    15px、近纯黑 rgba(0,0,0,0.9)、行高 1.6、字距 0.8px、左对齐防英文空洞，每段建议 20~40 字
+    """
+    return (
+        f'<section style="margin-top:{margin_top}px;">'
+        f'<p style="margin:0 8px;font-size:15px;line-height:1.6;letter-spacing:0.8px;text-align:{align};'
+        f'color:rgba(0,0,0,0.9);font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,sans-serif;">'
+        f'<span leaf="">{text}</span>'
+        f'</p></section>'
+    )
+
+def strong_native(text, color="#00997F"):
+    """
+    工具实测原生单主色重点加粗（克制统一用品牌青绿 #00997F，或 #FF4C41 作避坑警示）
+    """
+    return f'<strong style="color:{color};font-weight:700;"><span leaf="">{text}</span></strong>'
+
+def warn_native(text):
+    """
+    工具实测避坑/收费短提示红字（克制使用）
+    """
+    return f'<strong style="color:#FF4C41;font-weight:700;"><span leaf="">{text}</span></strong>'
+
+def section_title_native(title, margin_top=44):
+    """
+    工具实测极简小标题：无竖线/序号/背景卡，靠 20px 纯黑加粗 + 44px 超大段前留白建立自然呼吸分隔
+    """
+    return (
+        f'<section style="margin-top:{margin_top}px;margin-bottom:12px;">'
+        f'<p style="margin:0 8px;font-size:20px;line-height:1.4;letter-spacing:0.5px;font-weight:700;'
+        f'color:rgba(0,0,0,0.92);font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,sans-serif;">'
+        f'<span leaf="">{title}</span>'
+        f'</p></section>'
+    )
+
+def screenshot_card(img_path_or_name, images_base=None, caption=None):
+    """
+    轻量级无重框真机软件截图卡片（工具实测流专用：去掉厚重外框与冗长题注，让真实界面成为第一主角）
+    """
+    if images_base and not os.path.isabs(img_path_or_name):
+        full_path = os.path.join(images_base, img_path_or_name)
+    else:
+        full_path = img_path_or_name
+    cap_html = (
+        f'<p style="margin:6px 0 0;font-size:12px;line-height:1.5;color:#888888;text-align:center;"><span leaf="">{caption}</span></p>'
+        if caption else ""
+    )
+    return (
+        f'<section style="text-align:center;padding:6px 8px;margin-top:12px;" nodeleaf="">'
+        f'<span leaf=""><img src="{full_path}" alt="" style="max-width:100%;height:auto;display:block;margin:0 auto;border-radius:4px;"></span>'
+        f'{cap_html}</section>'
+    )
+
+def summary_30s_card(bullets, title="30 秒先看结论", date_tag=None):
+    """
+    高 eCPM AI 选型/评测专属「30 秒决策分流卡」（对标洛洛AI说，只做选型分流与雷区预警，不剧透正文细节）
+    """
+    date_html = (
+        f'<span style="font-size:11px;color:#64748b;font-weight:500;"><span leaf="">核对状态：{date_tag}</span></span>'
+        if date_tag else ""
+    )
+    items_html = "".join([
+        f'<p style="margin:0 0 8px;font-size:14px;line-height:1.7;color:#1e293b;"><span leaf="">• {b}</span></p>'
+        for b in bullets
+    ])
+    return (
+        f'<section style="margin-top:22px;background:#f4f9fb;border-left:4px solid #0284c7;padding:14px 16px;border-radius:0 6px 6px 0;'
+        f'font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,sans-serif;">'
+        f'<section style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">'
+        f'<p style="margin:0;font-size:15px;font-weight:800;color:#0f172a;"><span leaf="">{title}</span></p>'
+        f'{date_html}</section>{items_html}</section>'
+    )
+
+def author_ramble_card(text, author="号主碎碎念"):
+    """
+    真实翻车细节与个人体验毛边卡片（对标洛洛碎碎念，增强活人感与真实可信度）
+    """
+    return (
+        f'<section style="margin-top:22px;background:#fbfaf4;border-left:3px solid #d97706;padding:12px 16px;border-radius:0 6px 6px 0;'
+        f'font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,sans-serif;">'
+        f'<p style="margin:0 0 6px;font-size:13px;font-weight:800;color:#b45309;"><span leaf="">{author}</span></p>'
+        f'<p style="margin:0;font-size:14px;line-height:1.75;color:#4d4f46;"><span leaf="">{text}</span></p>'
+        f'</section>'
+    )
+
 def strong_editorial(text):
     """
     科技杂志风朱砂红加粗重点

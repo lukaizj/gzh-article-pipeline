@@ -29,6 +29,9 @@ description: >-
 * **【模式 C：全网热搜交叉选题模式（专供小绿书独立热点与借势）】**
   * **触发时机**：用户要求“从热搜挑选题”、“找带热度的小绿书贴图选题”、“今天全网有什么热点可以借势”；
   * **执行动作**：执行 `references/topic_selection.md` 第九节：真实联网抓取多平台热点并交叉验真 ➔ 过滤擦边/低俗/高敏红线（严防洗杂 35~60 岁职场技术受众标签）➔ 输出 **5～8 条编号选题对比表**（含热度来源、3 选 1 角度、`<= 20` 字贴图钩子标题及医疗/财经/版权风控提示），并标明首推 1 条与原因；用户只需回复编号，即可联动 **微信高点击 `3:4` 实战图文引擎** + `upload_newspic.py` 一键出图入库。
+* **【模式 D：一稿多平台真改模式（小红书图文 / 抖音口播）】**：
+  * **触发时机**：用户要求将已完成的公众号文章“改写成小红书”、“生成抖音口播稿”、“一稿多发”；
+  * **执行动作**：查阅 `references/multiplatform_rewrite.md`，按平台调性重构开头钩子与信息顺序，输出独立 `xiaohongshu.md` / `douyin.md`（不覆盖原稿），并通过 `python3 scripts/check_rewrite_similarity.py` 强制卡死字面相似度 `<= 0.60`。
 
 ---
 
@@ -101,6 +104,7 @@ description: >-
    - **深度长文 / AI 选型评测 / 复杂教程**：继续使用 `references/olive_journal_template.py` 标准组件（`section_title` + `p` + `hl`/`strong`/`code_inline` + `summary_30s_card` + `author_ramble_card` + `comparison_table` + `divider` + `quote_card`）；
    - **工具/平替实测（`tool_review`）**：优先调用 `olive_journal_template.py` 的**裸感呼吸组件**——`p_native()`（`15px` 近纯黑 `rgba(0,0,0,0.9)`、`1.6` 行高、左对齐）、`section_title_native()`（`20px` 无框加粗 + `44px` 段前大留白）、`strong_native()`（克制单一 `#00997F` 主色）、`screenshot_card()`（去厚框长题注，突出真实软件界面），不堆大表与代码块；
    - 两套模式文末均统一保留入口传送门卡片、轻量 `outro_follow_card` 及 **可配置的微信公众号名片（需在 `config.json` 中填写 `mp_profile.biz_id`，未填自动跳过）**；🚨 严禁顶部重复标题块与文末评论区盖楼引导/暗号诱饵。
+   - **微信兼容性自动后处理 & 主题提取（`olive_journal_template` + `learn_theme.py`）**：`LeafWrapper.wrap()`（或 `clean_wechat_html()`）默认自动完成四项微信兼容性修复——① 中英文/数字间自动补呼吸空格（自动跳过 URL 与等宽代码块）；② `</strong>` 末尾中文标点外移并保持 `<span leaf="">` 包裹；③ 误写外链 `<a>` 自动转为上标脚注与底部参考区；④ 为卡片与文字自动注入 `data-darkmode-*` 夜间模式保护属性。遇到对标账号想复用排版皮肤时，可直接运行 `python3 scripts/learn_theme.py --url "<文章URL>" --name "<主题名>"` 提取至 `references/themes/` 并在构建脚本调用 `load_theme("<主题名>")`。
 4. **格式与 9 项质量合规门禁**：运行 `LeafWrapper` 与 `LeafValidator` 确保 100% `<span leaf="">` 包裹，且必须执行 `python3 scripts/validate_article.py --input "<HTML路径>" --title "<标题>" --profile <tool_review|standard|brief|deep>` 彻底通过后方可推送草稿箱；封面图须对照 `references/visual_system.md` 五节完成 7 维出图终检。
 
 ---
@@ -183,5 +187,8 @@ python3 scripts/upload_newspic.py \
 - `references/visual_system.md`：火柴人剧场版视觉工程学、2.35:1 封面与小绿书 `3:4` 满铺贴图规范
 - `references/writing_playbook.md`：人性化去 AI 味写作与算法三指标埋点指南
 - `references/traffic_monetization.md`：流量主广告心流拦截与收益最大化工程学
-- `references/olive_journal_template.py`：经典「橄榄手记」标准组件库
+- `references/multiplatform_rewrite.md`：小红书图文与抖音口播一稿多平台真改规范
+- `references/olive_journal_template.py`：经典「橄榄手记」标准组件库（含微信兼容自动清洗与主题加载器）
+- `scripts/learn_theme.py`：从任意公众号文章 URL / HTML 提取排版主题皮肤至 `references/themes/`
+- `scripts/check_rewrite_similarity.py`：多平台改写稿字面相似度（`<= 0.60`）与平台字数合规检验
 - `references/config.json`：微信公众号开发者接口凭证配置\n

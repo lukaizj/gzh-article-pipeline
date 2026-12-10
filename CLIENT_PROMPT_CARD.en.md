@@ -57,6 +57,17 @@ When diagnosing CTR, completion rate, or share-rate bottlenecks without configur
 
 ---
 
+## Scenario 7: Extract Layout Theme & Multi-Platform Rewrite
+When replicating an article's typography palette or adapting a finished WeChat post into Xiaohongshu / Douyin formats:
+
+> 🗣️ **Say to your AI (Learn Theme)**:
+> “Run `learn_theme.py` on `<WeChat article URL>` to extract its layout tokens into a theme preset, then apply it with automatic WeChat Dark Mode and CJK-spacing cleanup.”
+>
+> 🗣️ **Say to your AI (Rewrite)**:
+> “Rewrite this finished WeChat article into a Xiaohongshu graphic note and a Douyin oral script, then verify `similarity <= 0.60` with `check_rewrite_similarity.py`.”
+
+---
+
 ## Quick FAQ
 
 - **Will pushing to the Draft Box publish directly to followers?**

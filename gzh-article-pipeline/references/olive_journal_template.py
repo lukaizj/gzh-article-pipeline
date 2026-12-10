@@ -29,6 +29,42 @@ def _load_template_config():
 
 
 _TEMPLATE_CFG = _load_template_config()
+_ACTIVE_THEME = {}
+
+
+def load_theme(name_or_path=None):
+    """
+    加载 references/themes/<name>.json 主题配置，或直接传入主题 JSON 路径/字典。
+    传入 None 可重置回默认「橄榄手记 / 原生裸感」样式。
+    """
+    global _ACTIVE_THEME
+    if name_or_path is None:
+        _ACTIVE_THEME = {}
+        return _ACTIVE_THEME
+    if isinstance(name_or_path, dict):
+        _ACTIVE_THEME = dict(name_or_path)
+        return _ACTIVE_THEME
+    if os.path.exists(name_or_path):
+        target = name_or_path
+    else:
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+        fname = name_or_path if name_or_path.endswith(".json") else f"{name_or_path}.json"
+        target = os.path.join(base_dir, "themes", fname)
+    with open(target, "r", encoding="utf-8") as f:
+        _ACTIVE_THEME = json.load(f)
+    return _ACTIVE_THEME
+
+
+def reset_theme():
+    return load_theme(None)
+
+
+def get_active_theme():
+    return dict(_ACTIVE_THEME)
+
+
+def _t(key, default):
+    return _ACTIVE_THEME.get(key) or default
 
 def leaf(text):
     return f'<span leaf="">{text}</span>'
@@ -128,12 +164,16 @@ def editors_note(tag, sub, text):
 
 def quote_card(quote_text, author_title):
     """
-    科技蓝边引言卡片：左侧 4px solid #2e6cc4
+    科技蓝边引言卡片：左侧 4px solid 强调色（支持主题覆盖）
     """
+    qb_bg = _t("quote_bg", "#f7f8f4")
+    qb_border = _t("quote_border", "#2e6cc4")
+    txt_c = _t("heading_color", "#23251d")
+    sub_c = _t("text_light", "#65675e")
     return f'''<section style="margin-top:24px;">
-  <section style="background:#f7f8f4;border-left:4px solid #2e6cc4;padding:14px 18px;border-radius:0 6px 6px 0;font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,sans-serif;">
-    <p style="margin:0 0 6px;font-size:14px;line-height:1.8;color:#23251d;font-weight:600;"><span leaf="">“{quote_text}”</span></p>
-    <p style="margin:0;font-size:12px;color:#65675e;text-align:right;"><span leaf="">—— {author_title}</span></p>
+  <section style="background:{qb_bg};border-left:4px solid {qb_border};padding:14px 18px;border-radius:0 6px 6px 0;font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,sans-serif;">
+    <p style="margin:0 0 6px;font-size:14px;line-height:1.8;color:{txt_c};font-weight:600;"><span leaf="">“{quote_text}”</span></p>
+    <p style="margin:0;font-size:12px;color:{sub_c};text-align:right;"><span leaf="">—— {author_title}</span></p>
   </section>
 </section>'''
 
@@ -342,24 +382,30 @@ def p_editorial(text, align="justify"):
   </section>
 </section>'''
 
-def p_native(text, margin_top=16, align="left"):
+def p_native(text, margin_top=16, align=None):
     """
     轻快原生工具实测正文（对标头部工具号低视觉阻力裸感呼吸风）：
-    15px、近纯黑 rgba(0,0,0,0.9)、行高 1.6、字距 0.8px、左对齐防英文空洞，每段建议 20~40 字
+    默认 15px、近纯黑 rgba(0,0,0,0.9)、行高 1.6、字距 0.8px、左对齐防英文空洞（支持自定义主题覆盖）
     """
+    fs = _t("font_size", "15px")
+    lh = _t("line_height", "1.6")
+    ls = _t("letter_spacing", "0.8px")
+    al = align or _t("text_align", "left")
+    tc = _t("text_color", "rgba(0,0,0,0.9)")
     return (
         f'<section style="margin-top:{margin_top}px;">'
-        f'<p style="margin:0 8px;font-size:15px;line-height:1.6;letter-spacing:0.8px;text-align:{align};'
-        f'color:rgba(0,0,0,0.9);font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,sans-serif;">'
+        f'<p style="margin:0 8px;font-size:{fs};line-height:{lh};letter-spacing:{ls};text-align:{al};'
+        f'color:{tc};font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,sans-serif;">'
         f'<span leaf="">{text}</span>'
         f'</p></section>'
     )
 
-def strong_native(text, color="#00997F"):
+def strong_native(text, color=None):
     """
-    工具实测原生单主色重点加粗（克制统一用品牌青绿 #00997F，或 #FF4C41 作避坑警示）
+    工具实测原生单主色重点加粗（克制统一用品牌青绿 #00997F，或主题 accent_color）
     """
-    return f'<strong style="color:{color};font-weight:700;"><span leaf="">{text}</span></strong>'
+    c = color or _t("accent_color", "#00997F")
+    return f'<strong style="color:{c};font-weight:700;"><span leaf="">{text}</span></strong>'
 
 def warn_native(text):
     """
@@ -369,12 +415,14 @@ def warn_native(text):
 
 def section_title_native(title, margin_top=44):
     """
-    工具实测极简小标题：无竖线/序号/背景卡，靠 20px 纯黑加粗 + 44px 超大段前留白建立自然呼吸分隔
+    工具实测极简小标题：无竖线/序号/背景卡，靠 20px 纯黑加粗 + 44px 超大段前留白建立自然呼吸分隔（支持主题覆盖）
     """
+    hs = _t("heading_size", "20px")
+    hc = _t("heading_color", "rgba(0,0,0,0.92)")
     return (
         f'<section style="margin-top:{margin_top}px;margin-bottom:12px;">'
-        f'<p style="margin:0 8px;font-size:20px;line-height:1.4;letter-spacing:0.5px;font-weight:700;'
-        f'color:rgba(0,0,0,0.92);font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,sans-serif;">'
+        f'<p style="margin:0 8px;font-size:{hs};line-height:1.4;letter-spacing:0.5px;font-weight:700;'
+        f'color:{hc};font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,sans-serif;">'
         f'<span leaf="">{title}</span>'
         f'</p></section>'
     )
@@ -462,15 +510,141 @@ def test_case_card(case_no, title, prompt_text, result_summary, evidence=None):
 </section>'''
 
 
+_URL_TOKEN_RE = re.compile(r'https?://[^\s<>"\'\u4e00-\u9fff]+')
+_BOLD_PUNCT_LEAF_RE = re.compile(r'(<strong\b[^>]*>\s*<span\s+leaf="">)(.*?)([，。！？；：、]+)(</span>\s*</strong>)', re.DOTALL)
+_BOLD_PUNCT_PLAIN_RE = re.compile(r'(<strong\b[^>]*>)([^<]*?)([，。！？；：、]+)(</strong>)', re.DOTALL)
+
+
+def fix_cjk_spacing_text(text):
+    """在中英文/数字交界自动补 1 个半角空格，跳过 URL 与标点。"""
+    if not text or not text.strip():
+        return text
+    urls = []
+
+    def _stash(m):
+        urls.append(m.group(0))
+        return f"__URL_TOKEN_{len(urls) - 1}__"
+
+    masked = _URL_TOKEN_RE.sub(_stash, text)
+    masked = re.sub(r'([\u4e00-\u9fff])([A-Za-z0-9])', r'\1 \2', masked)
+    masked = re.sub(r'([A-Za-z0-9])([\u4e00-\u9fff])', r'\1 \2', masked)
+    for idx, u in enumerate(urls):
+        masked = masked.replace(f"__URL_TOKEN_{idx}__", u)
+    return masked
+
+
+def fix_cjk_bold_punctuation(html_str):
+    """将 </strong> 末尾粘连的中文标点自动外移并保留 <span leaf=""> 包裹，防止手机端孤立标点换行加粗。"""
+    out = _BOLD_PUNCT_LEAF_RE.sub(r'\1\2\4<span leaf="">\3</span>', html_str)
+    out = _BOLD_PUNCT_PLAIN_RE.sub(r'\1\2\4<span leaf="">\3</span>', out)
+    return out
+
+
+def convert_links_to_footnotes(html_str):
+    """将正文中误写的非微信外链 <a> 自动转为上标脚注 + 底部参考链接区，避免微信屏蔽外链。"""
+    if "<a " not in html_str and "<a\n" not in html_str:
+        return html_str
+    footnotes = []
+
+    def _replace_a(m):
+        attrs_str = m.group(1)
+        inner = m.group(2)
+        href_m = re.search(r'href=["\']([^"\']+)["\']', attrs_str, re.I)
+        if not href_m:
+            return m.group(0)
+        href = href_m.group(1).strip()
+        if not href or href.startswith("#") or "mp.weixin.qq.com" in href:
+            return m.group(0)
+        plain_lbl = re.sub(r'<[^>]+>', '', inner).strip() or href
+        footnotes.append((len(footnotes) + 1, plain_lbl, href))
+        idx = len(footnotes)
+        return f'<span leaf="">{plain_lbl}</span><sup style="color:#2e6cc4;font-size:11px;font-weight:700;"><span leaf="">[{idx}]</span></sup>'
+
+    updated = re.sub(r'<a\b([^>]*)>(.*?)</a>', _replace_a, html_str, flags=re.I | re.DOTALL)
+    if not footnotes:
+        return updated
+
+    items = "".join(
+        f'<p style="margin:2px 0;font-size:12px;line-height:1.6;color:#7c7e75;word-break:break-all;"><span leaf="">[{i}] {lbl}: {href}</span></p>'
+        for i, lbl, href in footnotes
+    )
+    ref_block = (
+        '<section style="margin-top:26px;padding:12px 14px;background:#f7f8f4;border-radius:6px;border:1px solid #dcded6;'
+        'font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,sans-serif;">'
+        '<p style="margin:0 0 6px;font-size:12px;font-weight:700;color:#4d4f46;"><span leaf="">参考链接</span></p>'
+        f'{items}</section>'
+    )
+    mp_pos = updated.find("<mp-common-profile")
+    if mp_pos > 0:
+        sec_pos = updated.rfind("<section", 0, mp_pos)
+        insert_at = sec_pos if sec_pos != -1 else mp_pos
+        return updated[:insert_at] + ref_block + "\n" + updated[insert_at:]
+    return updated + "\n" + ref_block
+
+
+def inject_wechat_darkmode(html_str):
+    """
+    为正文内联样式自动注入微信暗黑模式属性 (data-darkmode-color / data-darkmode-bgcolor)，
+    防止浅底卡片与深色代码终端在微信夜间模式下被反转失真。
+    """
+    def _tag_repl(m):
+        tag_open = m.group(0)
+        tag_name = m.group(1).lower()
+        if tag_name not in ("p", "section", "span", "strong", "th", "td", "h2", "h3"):
+            return tag_open
+        if "data-darkmode-" in tag_open or "leaf=" in tag_open:
+            return tag_open
+        st_m = re.search(r'style="([^"]*)"', tag_open)
+        if not st_m:
+            return tag_open
+        style = st_m.group(1)
+        dm_attrs = []
+        bg_m = re.search(r'background(?:-color)?:\s*([^;]+)', style, re.I)
+        if bg_m:
+            bg_val = bg_m.group(1).strip().lower()
+            if bg_val in ("#1e1f23", "#2b2d32"):
+                dm_attrs.append('data-darkmode-bgcolor="#1e1f23"')
+            elif bg_val in ("#fdfdf8", "#f7f8f4", "#f4f9fb", "#fbfaf4", "#fcfcf9", "#ffffff"):
+                dm_attrs.append('data-darkmode-bgcolor="#232421"')
+            elif bg_val in ("#eeefe9", "#f3f4ee"):
+                dm_attrs.append('data-darkmode-bgcolor="#2c2d29"')
+
+        fg_m = re.search(r'(?:^|;)\s*color:\s*([^;]+)', style, re.I)
+        if fg_m:
+            fg_val = fg_m.group(1).strip().lower()
+            if fg_val in ("#23251d", "rgba(0,0,0,0.92)", "#1e293b", "#1e1f23"):
+                dm_attrs.append('data-darkmode-color="#e5e6df"')
+            elif fg_val in ("#4d4f46", "#4a4a45", "rgba(0,0,0,0.9)", "#333333"):
+                dm_attrs.append('data-darkmode-color="#d0d1ca"')
+            elif fg_val in ("#65675e", "#888888", "#9ea096", "#7c7e75", "#85877e"):
+                dm_attrs.append('data-darkmode-color="#9ca095"')
+            elif fg_val == "#00997f":
+                dm_attrs.append('data-darkmode-color="#34d399"')
+            elif fg_val in ("#ff4c41", "#cf4436"):
+                dm_attrs.append('data-darkmode-color="#f87171"')
+            elif fg_val == "#2e6cc4":
+                dm_attrs.append('data-darkmode-color="#60a5fa"')
+            if not bg_m:
+                dm_attrs.append('data-darkmode-bgcolor="transparent"')
+
+        if not dm_attrs:
+            return tag_open
+        return tag_open[:-1] + " " + " ".join(dm_attrs) + ">"
+
+    return re.sub(r'<([a-zA-Z0-9]+)\b[^>]*>', _tag_repl, html_str)
+
+
 class LeafWrapper(HTMLParser):
     """
-    自动确保所有文本节点 100% 被 <span leaf=""> 包裹
+    自动确保所有文本节点 100% 被 <span leaf=""> 包裹，并执行微信排版细节清洗（中英文间距/加粗标点/暗黑兼容）
     """
-    def __init__(self):
+    def __init__(self, cjk_spacing=True):
         super().__init__()
         self.output = []
         self.in_leaf = False
         self.leaf_depth = 0
+        self.cjk_spacing = cjk_spacing
+        self.mono_stack = []
 
     def handle_starttag(self, tag, attrs):
         attr_dict = dict(attrs)
@@ -478,6 +652,9 @@ class LeafWrapper(HTMLParser):
         if is_leaf:
             self.leaf_depth += 1
             self.in_leaf = True
+        style_val = attr_dict.get('style', '')
+        is_mono = (tag in ('pre', 'code')) or ('ui-monospace' in style_val) or ('Menlo' in style_val)
+        self.mono_stack.append(is_mono)
 
         attrs_str = ''
         if attrs:
@@ -493,6 +670,8 @@ class LeafWrapper(HTMLParser):
 
     def handle_endtag(self, tag):
         self.output.append(f'</{tag}>')
+        if self.mono_stack:
+            self.mono_stack.pop()
         if tag == 'span' and self.leaf_depth > 0:
             self.leaf_depth -= 1
             if self.leaf_depth == 0:
@@ -511,6 +690,8 @@ class LeafWrapper(HTMLParser):
         self.output.append(f'<{tag}{attrs_str}>')
 
     def handle_data(self, data):
+        if self.cjk_spacing and data.strip() and not any(self.mono_stack):
+            data = fix_cjk_spacing_text(data)
         if self.in_leaf or not data.strip():
             self.output.append(data)
         else:
@@ -519,10 +700,28 @@ class LeafWrapper(HTMLParser):
             self.output.append(f'{lead}<span leaf="">{text}</span>{trail}')
 
     @classmethod
-    def wrap(cls, html_str):
-        p = cls()
+    def wrap(cls, html_str, cjk_spacing=True, bold_punct=True, darkmode=True, footnotes=True):
+        if footnotes:
+            html_str = convert_links_to_footnotes(html_str)
+        p = cls(cjk_spacing=cjk_spacing)
         p.feed(html_str)
-        return "".join(p.output)
+        result = "".join(p.output)
+        if bold_punct:
+            result = fix_cjk_bold_punctuation(result)
+        if darkmode:
+            result = inject_wechat_darkmode(result)
+        return result
+
+
+def clean_wechat_html(html_str, cjk_spacing=True, bold_punct=True, darkmode=True, footnotes=True):
+    """独立后处理入口：同时保障 <span leaf=""> 完整性与微信排版兼容性。"""
+    return LeafWrapper.wrap(
+        html_str,
+        cjk_spacing=cjk_spacing,
+        bold_punct=bold_punct,
+        darkmode=darkmode,
+        footnotes=footnotes,
+    )
 
 class LeafValidator(HTMLParser):
     """

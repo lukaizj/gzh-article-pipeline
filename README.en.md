@@ -41,6 +41,12 @@ Real articles generated end-to-end by this pipeline and pushed into the WeChat M
   <img src="assets/showcase-draftbox.jpg" alt="Real WeChat Official Account Draft Box Output" width="760" style="border-radius: 8px; border: 1px solid #e5e7eb;" />
 </p>
 
+**High-Contrast `21:9` Anti-Fatigue Cover Showcase (Dark Result Panel × Cool Red-Circle UI × Diagonal Smartphone Slash):**
+
+<p align="center">
+  <img src="assets/showcase-covers-v2.jpg" alt="Three Distinct High-Impact 21:9 WeChat Covers" width="760" style="border-radius: 8px; border: 1px solid #e5e7eb;" />
+</p>
+
 ---
 
 ## Features
@@ -51,7 +57,7 @@ Real articles generated end-to-end by this pipeline and pushed into the WeChat M
 - **Anti-Spoiler Flow & 9-Point QA**: Holds repo names/links out of the first 250 chars to protect completion rates, enforces short paragraphs (`--profile brief/tool_review/standard/deep`), strips duplicate `alt` captions, and scans titles + body in `validate_article.py`.
 - **WeChat Compatibility Auto-Cleaner & Style Theme Extractor (`learn_theme.py`)**: During `<span leaf="">` wrapping, `olive_journal_template.py` automatically fixes **CJK–Latin/digit spacing (preserving URLs & code blocks), trailing punctuation inside `</strong>`, stray external `<a>` tags converted to numbered footnotes, and `data-darkmode-*` attributes for WeChat Dark Mode**. Use `learn_theme.py` to extract inline typography & accent tokens from any public WeChat article URL into reusable presets.
 - **Multi-Platform Rewrite & Anti-Duplicate Gate (`multiplatform_rewrite` + `check_rewrite_similarity.py`)**: Rewrites a finished WeChat article from scratch into **Xiaohongshu graphic notes (`600–1000` chars)** and **Douyin oral scripts** (restructuring hooks & pacing instead of synonym-swapping), checked via `4-gram` & sequence similarity (`<= 0.60`).
-- **4 Visual Anchor Archetypes × 6-Route Cover System & 5-Point Thumbnail Critique (`429` Failover)**: Upgrades cover planning with a pre-layout **Conflict / Giant-Number / Tilt Red-Circle Screenshot / Emotion visual-anchor gate** and a new **Sunlit Doodle-Outline Cutout (Route F)** alongside torn-paper Logo collage, Octane 3D optics, editorial beams, and official teaser frames—backed by a 5-point thumbnail legibility checklist and automatic Chrome Gemini Web failover on API `429` limits.
+- **4 Visual Anchor Archetypes × Commercial Poster Prompt Formulas & 5-Point Thumbnail Critique (`429` Failover)**: Enforces a pre-layout **Conflict / Giant-Number / Red-Circle UI & Data Panel / Emotion** anchor gate paired with battle-tested `0.05` poster prompt formulas (`-3°` slanted heavy type + paint-brush accent tags/stripes with radiating burst ticks + hand-drawn chalk/red marker ovals + `>= 7:1` thumbnail contrast), restricting cream `#FAF6EE` paper strictly to `>= 3`-logo bundles and eliminating dull muted UI boxes—plus seamless Chrome Gemini Web failover on API `429` limits.
 - **`3:4` 4K `newspic` Engine & Article-to-Card Repurposing**: Enforces **"one takeaway per card" (bold conclusion headline + plain sentence + 3 factual source tags at the bottom)** and structure-only remixing without copying visuals; `upload_newspic.py` auto-triggers Chrome Web Editor draft-save to activate uncropped `cdn_3_4_url`.
 - **Keyless Analytics & Burst Multiplier Scoring**: No `appid`/`appsecret` needed—`pull_and_analyze_mp.py` reuses your signed-in Chrome session to pull completion, recommendation splits, Ad RPM (`eCPM`), and per-post **burst multiplier (`reads ÷ baseline max(median, 35% × mean)`, `>= 5×` breakout threshold)**.
 
@@ -172,6 +178,8 @@ This repository bundles two third-party open-source skills for cross-checking **
   - Upstream repo: <https://github.com/mvanhorn/last30days-skill> (MIT License)
 - **`lengyi-title`** by **Lengyi (沃垠AI)** — Inspired the Reach-vs-Share title paradigm split, front-15-character standalone check, single-hook compression, and anti-clickbait oral lexicon integrated into our pipeline.
   - Upstream repo: <https://github.com/woyin2024/lengyi-title> (MIT License)
+- **`ponyo-cover-anchor-system`** — Xiaohongshu & WeChat high-CTR cover "Information Density × Visual Anchors" system, inspiring our `0.05` commercial poster prompt templates, paint-brush banners with burst ticks, `>= 7:1` contrast threshold, and 5-point quick rescue checklist.
+  - Upstream repo: <https://github.com/lukaizj/ponyo-cover-anchor-system> (MIT License)
 
 ---
 

@@ -203,7 +203,7 @@ Local-first by design (`.gitignore` excludes `config.json`, `account_empirical_p
 
 | AI Tools WeChat Group | Sponsor |
 | :---: | :---: |
-| <img src="assets/wechat-group-1210.jpg" width="160" alt="AI Tools WeChat Group" style="border-radius: 8px;" /> | <img src="assets/sponsor.png" width="160" alt="WeChat Sponsor" style="border-radius: 8px;" /> |
+| <img src="assets/wechat-group-1218.jpg" width="160" alt="AI Tools WeChat Group" style="border-radius: 8px;" /> | <img src="assets/sponsor.png" width="160" alt="WeChat Sponsor" style="border-radius: 8px;" /> |
 | **Scan to join (if expired, add maintainer WeChat with note <code>开源</code>)** | **Buy the author an iced Americano** |
 
 </details>

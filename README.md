@@ -203,7 +203,7 @@ gzh-article-pipeline/
 
 | AI 好用工具交流群 | 赞赏支持 |
 | :---: | :---: |
-| <img src="assets/wechat-group-1210.jpg" width="160" alt="奇点造物所 AI 好用工具交流群" style="border-radius: 8px;" /> | <img src="assets/sponsor.png" width="160" alt="微信赞赏支持" style="border-radius: 8px;" /> |
+| <img src="assets/wechat-group-1218.jpg" width="160" alt="奇点造物所 AI 好用工具交流群" style="border-radius: 8px;" /> | <img src="assets/sponsor.png" width="160" alt="微信赞赏支持" style="border-radius: 8px;" /> |
 | **扫码入群（过期请加主理人微信备注 <code>开源</code> 拉群）** | **觉得省时，请作者喝杯冰美式** |
 
 </details>

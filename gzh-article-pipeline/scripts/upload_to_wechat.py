@@ -36,16 +36,32 @@ DEFAULT_APPSECRET = CFG.get("appsecret", "")
 DEFAULT_AUTHOR = CFG.get("default_author", "本公众号")
 
 def get_access_token(appid, appsecret):
-    """获取 Access Token"""
-    if not appid or not appsecret:
-        raise ValueError("微信 AppID 或 AppSecret 为空！请在 references/config.json 中配置，或通过参数传入。")
-    url = f"https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential&appid={appid}&secret={appsecret}"
+    """获取 Access Token（附带新手配置与 40164 IP 白名单友好提示）"""
+    a_id = (appid or "").strip()
+    a_sec = (appsecret or "").strip()
+    if not a_id or not a_sec or a_id.startswith("YOUR_") or a_sec.startswith("YOUR_"):
+        raise ValueError(
+            "微信 AppID 或 AppSecret 尚未配置！\n"
+            "请先运行 `python3 scripts/check_setup.py` 获取当前公网 IP 与配置向导，"
+            "或在 references/config.json 中填入你的 appid、appsecret 和 default_author。"
+        )
+    url = f"https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential&appid={a_id}&secret={a_sec}"
     resp = requests.get(url, timeout=15)
     data = resp.json()
     if "access_token" in data:
         return data["access_token"]
-    else:
-        raise Exception(f"获取微信 Access Token 失败: {json.dumps(data, ensure_ascii=False)}")
+    errcode = data.get("errcode")
+    errmsg = data.get("errmsg", "")
+    if errcode == 40164:
+        m = re.search(r"invalid ip\s+(\d{1,3}(?:\.\d{1,3}){3})", errmsg)
+        ip_tip = f" {m.group(1)} " if m else "（见上方 errmsg）"
+        raise Exception(
+            f"当前公网 IP{ip_tip}尚未加入公众号 API IP 白名单 (errcode=40164)！\n"
+            "请登录 https://developers.weixin.qq.com/platform -> 我的业务 -> 选择公众号 -> 开发密钥 -> API IP 白名单 中添加该 IP。"
+        )
+    if errcode in (40013, 40125):
+        raise Exception(f"AppID 或 AppSecret 有误或已重置 (errcode={errcode})，请核对 references/config.json 且勿留前后空格: {errmsg}")
+    raise Exception(f"获取微信 Access Token 失败: {json.dumps(data, ensure_ascii=False)}")
 
 def upload_news_img(access_token, file_path):
     """上传正文插图至微信 CDN (media/uploadimg)"""
@@ -300,6 +316,8 @@ def main():
 
     title = args.title or "微信公众号精选推文"
     digest = args.digest or "点击查看精彩深度推文与系统性实操拆解。"
+    if (args.author or "").strip() in ("", "你的公众号名称", "你的公众号名", "本公众号"):
+        print("\n⚠️  [署名提醒] 当前 author 仍为默认占位值！请确认是否通过 --author 或 references/config.json (default_author) 填写你自己的公众号名称。\n")
 
     if not args.no_profile_card:
         before_has = "mp-common-profile" in content

@@ -127,9 +127,9 @@
 
 1. 登录 [微信开发者平台](https://developers.weixin.qq.com/platform)（管理员微信扫码），点击左侧 **「我的业务」➔ 选择你的「公众号」➔「开发密钥 / 基础信息」**；
 2. 获取 **`AppID`（开发者 ID）** 与 **`AppSecret`（开发者密钥）**（若从未生成或忘记，点击“生成/重置”，该密钥仅展示一次请妥善保存）；
-3. 添加 **API IP 白名单**：把你运行脚本的电脑公网 IP 填进白名单（本机终端运行 `curl ifconfig.me` 即可看到当前公网 IP；不填或换网后会触发 `40164` 报错）；
+3. 添加 **API IP 白名单**：把你运行脚本的电脑公网 IP 填进白名单（本机终端运行 `curl ifconfig.me` 或让 AI 助手跑一次 `python3 scripts/check_setup.py` 会直接查出你的公网 IP；不填或换网后会触发 `40164` 报错）；
    > 📖 不懂如何开通与配置？可直接对照微信官方 [公众号开发接入指南](https://developers.weixin.qq.com/doc/subscription/guide/dev/) 与 [获取凭据及 IP 白名单说明](https://developers.weixin.qq.com/doc/subscription/api/base/api_getaccesstoken.html)。
-4. 安装依赖并写入密钥：运行 `pip3 install -r requirements.txt`，把 [`config.example.json`](gzh-article-pipeline/references/config.example.json) 复制为同目录下的 `config.json` 填入你的 `appid`、`appsecret` 与 `default_author`（如需文末自动附带自己的公众号名片，可一并填写 `mp_profile`；未填则自动跳过，不会插入他人名片；也支持环境变量 `WECHAT_APPID` / `WECHAT_APPSECRET`）。
+4. 安装依赖并写入密钥：运行 `pip3 install -r requirements.txt`，然后把 [`config.example.json`](gzh-article-pipeline/references/config.example.json) 复制为同目录下的 `config.json`（或**首次使用直接让 AI 运行 `SKILL.md` 里的配置引导**，自动帮你生成并写入 `appid`、`appsecret` 与你的公众号名称 `default_author`；如需文末自动附带自己的公众号名片，可一并填写 `mp_profile`；未填则自动跳过，不会插入他人名片；也支持环境变量 `WECHAT_APPID` / `WECHAT_APPSECRET`）。
 
 <details>
 <summary><strong>手动安装、多平台路径、运行门槛与目录结构</strong></summary>
@@ -157,7 +157,7 @@ gzh-article-pipeline/
 ├── requirements.txt                          # requests / Pillow
 ├── gzh-article-pipeline/                     # 全流程主 Skill
 │   ├── SKILL.md
-│   ├── scripts/                              # upload_to_wechat / upload_newspic / validate_article / learn_theme / check_rewrite_similarity / gemini_web_bridge
+│   ├── scripts/                              # check_setup / upload_to_wechat / upload_newspic / validate_article / learn_theme / check_rewrite_similarity / gemini_web_bridge
 │   └── references/                           # topic_selection / writing_playbook / visual_system / multiplatform_rewrite / olive_journal_template
 ├── wechat-content-analysis/                  # 独立公众号后台复盘与爆发倍率分析 Skill
 ├── aihot/                                    # 联动热点 Skill：AIHOT 中文 24h AI 热点与日报 (MIT · Virxact / KKKKhazix)

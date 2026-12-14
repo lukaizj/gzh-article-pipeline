@@ -18,18 +18,34 @@
 </p>
 
 <p align="center">
-  <b>集“热搜选品、剧情/实景 4K 出图、千字排版、9 项质检、草稿直推与后台复盘”于一体的公众号双轨流水线</b><br>
-  <sub>基于「奇点造物所」近 200 篇长图文与小绿书实操数据打磨，支持 Codex / Antigravity / Claude Code 直接调用。</sub>
+  <b>一句话让 Claude Code / Codex / Antigravity 帮你选题、写稿、做封面、排版质检，并把文章推到微信公众号草稿箱。</b><br>
+  <sub>基于「奇点造物所」近 200 篇长图文与小绿书实操数据打磨 · 真实草稿箱成稿 · 只推草稿，不自动群发</sub>
 </p>
 
 <p align="center">
+  <a href="#安装配置-installation">一键安装</a> •
   <a href="#真实效果-showcase">真实效果</a> •
   <a href="#核心能力-features">核心能力</a> •
   <a href="#快速上手-quick-start">快速上手</a> •
-  <a href="#安装配置-installation">安装配置</a> •
-  <a href="#鸣谢与联动-skill-acknowledgements">致谢联动</a> •
+  <a href="#常见问题-faq">常见问题</a> •
   <a href="#交流支持-contact">交流支持</a>
 </p>
+
+**一键安装（macOS / Linux）：**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/lukaizj/gzh-article-pipeline/main/install.sh | bash
+```
+
+**Windows（PowerShell）：**
+
+```powershell
+irm https://raw.githubusercontent.com/lukaizj/gzh-article-pipeline/main/install.ps1 | iex
+```
+
+安装后重启 Agent，对它说 `今天选个题`，或 `用 gzh-article-pipeline 写这篇：<URL>`。也可以用 `npx skills add lukaizj/gzh-article-pipeline` 按需挑选 Skill。详细选项与微信凭据配置见 [安装配置](#安装配置-installation)。
+
+> 如果这个项目帮你省了时间，欢迎点个 [Star](https://github.com/lukaizj/gzh-article-pipeline) ⭐，让更多公众号作者看到它。
 
 ---
 
@@ -51,6 +67,15 @@
 
 ## 核心能力 (Features)
 
+- **选题**：从 24 小时热点和近 30 天社区讨论里，挑出 6～8 个带切角的选题，不用对着空白页发呆。
+- **写稿与标题**：把硬核科技写成普通人关心的话，标题一次给 6 个候选并自动质检，尽量去掉 AI 味。
+- **封面与配图**：生成高对比的 `21:9` 公众号封面和小绿书 `3:4` 图文卡片。
+- **排版质检**：微信兼容排版、9 项离线质检，通过后直接推到公众号草稿箱（不自动群发）。
+- **复盘与改写**：拉取公众号后台数据看哪篇爆了、为什么爆；一篇文章还能改写成小红书图文和抖音口播稿。
+
+<details>
+<summary><strong>展开完整能力清单（9 项，含实现细节）</strong></summary>
+
 - **三轨智能选题 & `aihot × last30days` 双引擎（6～8 个跨风格方案）**：支持「自主规划 / 链接直写 / 全网热搜交叉挑小绿书」三模式；AI 热点强制联动 `aihot` 抓 24 小时首发脉络与 `last30days` 挖 30 天社区真吐槽，按 **`2h 突发 / 24h 发酵 / 7d 长尾`** 三档时间窗输出 **6～8 个带切角标签与转发归因**的选题，写前先过大纲确认门禁；
 - **活人感标题引擎（6 选 1 + 前 15 字独立门禁）**：先定「冲阅读 vs 冲分享涨粉」目标再选多范式一次出 **6 个 `<= 26` 字候选**（改旧标题先诊断病灶），内置口语糙动词表、单钩子收字三刀与 `validate_article.py` 的**前 15 字独立锚点 / 套路反问句 / 空洞标题党词**拦截（`< 75` 分打回，贴图 `<= 20` 字）。
 - **「关我啥事」小白翻译铁律 & 双轮去 AI 味保真复核**：前沿科技/硬核工具新闻禁止写成机器说明书（参数占 `<= 20%`，**`>= 80%` 篇幅直面普通人的钱包、手机体验、出行安全与深远意义**）；成稿前独立跑一轮去 AI 味口语化并逐项反核一手数据不篡改，保留 `01/02/03` 橄榄手记手机节奏与 `meme_card()` 后台实拍梗图。
@@ -60,6 +85,8 @@
 - **4 大视觉锚点 × 商业海报高张力封面公式 & 5 维缩略图诊断（`429` 自动容灾）**：先卡死 **「冲突 / 巨型数字 / 红圈截图与数据面板 / 情绪」** 单一停眼焦点，再注入 **`0.05` 高点击成品海报公式**（`-3°` 倾斜超粗主标 + 笔刷角标/高亮条与两侧辐射强调线 `\ | /` + 手绘感红/黄圈箭头 + `>= 7:1` 反差），并严格限制 `#FAF6EE` 暖纸仅用于 `>= 3` 个大牌 Logo 聚合，彻底消灭“千篇一律暖纸黄条”和“素面灰弹窗”惯性；API 遇 `429` 自动接管 Chrome 网页端原图直出。
 - **小绿书 `3:4` 4K 引擎 & 「一鱼两吃」要点卡片**：摒弃缩略图发虚的细字海报，采用 **「一图一要点：大号结论标题 + 一句白话解释 + 底部 3 枚原文事实标签」** 或真实对比实图（拆结构、不复制画面）；`upload_newspic.py` 自动调本机 Chrome 网页编辑器保存过水激活完整 `cdn_3_4_url`。
 - **免密钥后台复盘与「爆发倍率」黑马识别**：无需 `appid`/`appsecret`，直接复用 Chrome 登录态拉取完读率、推荐流占比、流量主 `eCPM` 与**相对账号常态基线（`max(中位数, 35%×均值)`）的爆发倍率（`>= 5×` 黑马标尺）**，回写经验库校准下期选题。
+
+</details>
 
 <details>
 <summary><strong>展开查看：闭环架构图、4 大模块图解与 180 篇实证规则</strong></summary>
@@ -116,7 +143,35 @@
 
 ## 安装配置 (Installation)
 
-**第一步：先安装 Skill（对 AI 助手说一句话即可）**
+**第一步：一键安装 Skill**
+
+macOS / Linux：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/lukaizj/gzh-article-pipeline/main/install.sh | bash
+```
+
+Windows（PowerShell）：
+
+```powershell
+irm https://raw.githubusercontent.com/lukaizj/gzh-article-pipeline/main/install.ps1 | iex
+```
+
+脚本会把四个子技能（`gzh-article-pipeline`、`wechat-content-analysis`、`aihot`、`last30days`）安装到 Codex、Claude Code 和 Antigravity 的 skills 目录，并安装 Python 依赖。已有同名目录会先自动备份；重复运行同一条命令即可更新。
+
+只想装到某一个 Agent，或者不想自动装依赖：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/lukaizj/gzh-article-pipeline/main/install.sh | bash -s -- --agent codex
+bash install.sh --agent claude --no-deps   # 已克隆仓库时
+```
+
+也可以用 Skills CLI 按需挑选，或直接让 AI 助手帮你安装：
+
+```bash
+npx skills add lukaizj/gzh-article-pipeline
+```
+
 ```text
 请帮我安装这个 skill：https://github.com/lukaizj/gzh-article-pipeline
 ```
@@ -141,18 +196,27 @@
   - **macOS**：原生 AppleScript 直接控制已登录的 Chrome，零额外依赖。
   - **Windows**：依赖 `playwright`（`pip install playwright`）。推荐以调试模式启动 Chrome 以复用登录态：`chrome.exe --remote-debugging-port=9222 --user-data-dir="<专用配置目录>"`；未开启调试端口时桥接会自动使用独立持久配置目录，首次需手动登录。详见 `gzh-article-pipeline/scripts/chrome_bridge.py`。
 
-**2. 手动安装命令**
+**2. 克隆后安装 / 手动安装**
 ```bash
-git clone https://github.com/lukaizj/gzh-article-pipeline.git /tmp/gzh-pipeline
+git clone https://github.com/lukaizj/gzh-article-pipeline.git
+cd gzh-article-pipeline
+bash install.sh                    # 全部 Agent；只装一个用 --agent codex|claude|antigravity
+# Windows PowerShell: .\install.ps1 -Agent codex（若被执行策略拦截，改用 powershell -ExecutionPolicy Bypass -File .\install.ps1 -Agent codex）
+```
+
+不想用脚本时，也可以手动复制四个子技能目录：
+
+```bash
 SKILLS_DIR="${CODEX_HOME:-$HOME/.codex}/skills"   # Claude Code 用 ~/.claude/skills；Antigravity 用 ~/.gemini/config/skills
 mkdir -p "$SKILLS_DIR"
-cp -R /tmp/gzh-pipeline/{gzh-article-pipeline,wechat-content-analysis,aihot,last30days} "$SKILLS_DIR/"
-pip3 install -r /tmp/gzh-pipeline/requirements.txt
+cp -R gzh-article-pipeline wechat-content-analysis aihot last30days "$SKILLS_DIR/"
+pip3 install -r requirements.txt
 ```
 
 **3. 仓库结构（开箱即用联动全家桶）**
 ```text
 gzh-article-pipeline/
+├── install.sh / install.ps1                  # macOS/Linux 与 Windows 一键安装
 ├── CLIENT_PROMPT_CARD.md                     # 日常大白话指令卡（中/英）
 ├── requirements.txt                          # requests / Pillow
 ├── gzh-article-pipeline/                     # 全流程主 Skill
@@ -180,6 +244,25 @@ gzh-article-pipeline/
   - 原仓库地址：<https://github.com/woyin2024/lengyi-title>（MIT License）
 - **`ponyo-cover-anchor-system`**：高点击封面「信息密度 × 视觉锚点」生成系统 —— 启发了本流水线的 `0.05` 高张力成品海报渲染模板、斜向笔刷撞色条与辐射强调线、`>= 7:1` 缩略图反差阈值与 5 维快速救场诊断表。
   - 原仓库地址：<https://github.com/lukaizj/ponyo-cover-anchor-system>（MIT License）
+
+---
+
+## 常见问题 (FAQ)
+
+**没有公众号 AppID / AppSecret，能用吗？**
+能。选题、写稿、离线质检和排版都不需要微信凭据；只有把成稿推到草稿箱时，才需要按上方第二步配置。
+
+**会自动群发吗？**
+不会。流水线只把成稿推到公众号草稿箱，是否发布由你手动确认。
+
+**Windows 能用吗？**
+能，用上方 PowerShell 一键安装。涉及 Chrome 登录态的功能（后台复盘、图片容灾）依赖 Playwright 和本机 Chrome，安装脚本会一并装好 Python 依赖。
+
+**我的密钥和账号数据安全吗？**
+全部在本机运行。`config.json`、账号经验数据和 Token 缓存默认被 `.gitignore` 屏蔽，不会随仓库提交；请不要把真实密钥发到 Issue 或群聊里。
+
+**怎么更新？**
+重新运行一键安装命令即可。已有配置和账号数据会被保留，同名旧目录会先备份。
 
 ---
 

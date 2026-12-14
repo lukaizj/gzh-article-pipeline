@@ -18,18 +18,34 @@
 </p>
 
 <p align="center">
-  <b>Dual-Track WeChat Official Account Pipeline: Hot-Search Mining, Story/`3:4` 4K Visuals, 9-Point QA, Draft Push & Analytics</b><br>
-  <sub>Refined from ~200 published posts (Long-Form + Little Green Book `newspic`) on "奇点造物所". Built for Codex, Antigravity, and Claude Code.</sub>
+  <b>One prompt in Claude Code / Codex / Antigravity: pick a topic, draft the article, design the cover, run QA, and push it to your WeChat Official Account draft box.</b><br>
+  <sub>Refined from ~200 published posts on "奇点造物所" · Real draft-box output · Drafts only, never auto-published</sub>
 </p>
 
 <p align="center">
+  <a href="#installation">Install</a> •
   <a href="#showcase">Showcase</a> •
   <a href="#features">Features</a> •
   <a href="#quick-start">Quick Start</a> •
-  <a href="#installation">Installation</a> •
-  <a href="#acknowledgements">Acknowledgements</a> •
+  <a href="#faq">FAQ</a> •
   <a href="#contact">Contact</a>
 </p>
+
+**One-click install (macOS / Linux):**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/lukaizj/gzh-article-pipeline/main/install.sh | bash
+```
+
+**Windows (PowerShell):**
+
+```powershell
+irm https://raw.githubusercontent.com/lukaizj/gzh-article-pipeline/main/install.ps1 | iex
+```
+
+Then restart your agent and ask it to pick today's topics, or say `Use gzh-article-pipeline to write: <URL>`. You can also install individual skills with `npx skills add lukaizj/gzh-article-pipeline`. See [Installation](#installation) for options and WeChat credential setup.
+
+> If this project saves you time, a [Star](https://github.com/lukaizj/gzh-article-pipeline) ⭐ helps more WeChat creators find it.
 
 ---
 
@@ -51,6 +67,15 @@ Real articles generated end-to-end by this pipeline and pushed into the WeChat M
 
 ## Features
 
+- **Topic picking**: 6–8 angled ideas mined from 24h hot news and 30 days of community discussion, so you never start from a blank page.
+- **Writing & titles**: turns hard tech into language regular readers care about, with 6 title candidates, automatic QA, and de-AI rewriting.
+- **Covers & visuals**: high-contrast `21:9` WeChat covers and `3:4` Little Green Book (`newspic`) cards.
+- **Layout & QA**: WeChat-compatible formatting and 9-point offline checks, then straight into the draft box (never auto-published).
+- **Analytics & repurposing**: see which posts broke out and why, and rewrite one article for Xiaohongshu or Douyin.
+
+<details>
+<summary><strong>Full feature list (9 items, with implementation details)</strong></summary>
+
 - **3-Mode Topic Engine (`aihot × last30days`, 6–8 Diverse Picks)**: Supports Auto-Mining, URL-to-Draft, and Cross-Platform Hot-Search Selection for `newspic`. Crosses live `aihot` 24h AI news with `last30days` 30-day community discussions, categorizes picks across `2h / 24h / 7d` windows with rhetorical angles and share rationale, and enforces a pre-draft **Title → Outline Confirm** gate.
 - **Human-Voice Title Engine (6 Candidates + Front-15 Gate)**: Chooses title paradigms by goal (**Read Reach vs. Share/Follow**), delivers **6 `<= 26` char candidates** (with diagnosis when polishing old titles), enforces standalone punch in the **first 15 characters**, single-hook compression, and flags rhetorical Q&A clichés or empty clickbait words in `validate_article.py` (`< 75/100` rejected; `<= 20` chars for `newspic`).
 - **"Why Should Regular People Care?" Guardrail & Dual-Pass De-AI Fidelity Check**: Prevents tech/hardware news from reading like a machinery manual (`<= 20%` engineering specs, **`>= 80%` focused on everyday wallet, mobile, travel & long-term human impact**). Runs an independent de-AI colloquial pass strictly cross-checked against primary facts, paired with Olive Journal mobile formatting and `meme_card()` reaction stickers.
@@ -60,6 +85,8 @@ Real articles generated end-to-end by this pipeline and pushed into the WeChat M
 - **4 Visual Anchor Archetypes × Commercial Poster Prompt Formulas & 5-Point Thumbnail Critique (`429` Failover)**: Enforces a pre-layout **Conflict / Giant-Number / Red-Circle UI & Data Panel / Emotion** anchor gate paired with battle-tested `0.05` poster prompt formulas (`-3°` slanted heavy type + paint-brush accent tags/stripes with radiating burst ticks + hand-drawn chalk/red marker ovals + `>= 7:1` thumbnail contrast), restricting cream `#FAF6EE` paper strictly to `>= 3`-logo bundles and eliminating dull muted UI boxes—plus seamless Chrome Gemini Web failover on API `429` limits.
 - **`3:4` 4K `newspic` Engine & Article-to-Card Repurposing**: Enforces **"one takeaway per card" (bold conclusion headline + plain sentence + 3 factual source tags at the bottom)** and structure-only remixing without copying visuals; `upload_newspic.py` auto-triggers Chrome Web Editor draft-save to activate uncropped `cdn_3_4_url`.
 - **Keyless Analytics & Burst Multiplier Scoring**: No `appid`/`appsecret` needed—`pull_and_analyze_mp.py` reuses your signed-in Chrome session to pull completion, recommendation splits, Ad RPM (`eCPM`), and per-post **burst multiplier (`reads ÷ baseline max(median, 35% × mean)`, `>= 5×` breakout threshold)**.
+
+</details>
 
 <details>
 <summary><strong>Expand: Architecture Diagrams, Module Breakdown & Empirical Insights (~180 Articles)</strong></summary>
@@ -116,7 +143,35 @@ Real articles generated end-to-end by this pipeline and pushed into the WeChat M
 
 ## Installation
 
-**Step 1: One-line install via Codex / Antigravity / Claude Code**
+**Step 1: One-click install**
+
+macOS / Linux:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/lukaizj/gzh-article-pipeline/main/install.sh | bash
+```
+
+Windows (PowerShell):
+
+```powershell
+irm https://raw.githubusercontent.com/lukaizj/gzh-article-pipeline/main/install.ps1 | iex
+```
+
+The installer places all four bundled skills (`gzh-article-pipeline`, `wechat-content-analysis`, `aihot`, `last30days`) into the Codex, Claude Code and Antigravity skills folders and installs the Python dependencies. Existing folders with the same name are backed up first, and re-running the same command updates the install.
+
+Install for one agent only, or skip the Python dependencies:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/lukaizj/gzh-article-pipeline/main/install.sh | bash -s -- --agent codex
+bash install.sh --agent claude --no-deps   # from a cloned checkout
+```
+
+You can also pick individual skills with the Skills CLI, or ask your AI assistant to install it:
+
+```bash
+npx skills add lukaizj/gzh-article-pipeline
+```
+
 ```text
 Please install this skill for me: https://github.com/lukaizj/gzh-article-pipeline
 ```
@@ -141,18 +196,27 @@ Before using automated draft publishing, open the official WeChat backend to ena
   - **macOS**: native AppleScript, zero extra dependencies.
   - **Windows**: requires `pip install playwright`. Start Chrome with `--remote-debugging-port=9222 --user-data-dir="<dedicated-profile>"` to reuse your login; otherwise a dedicated persistent profile is used (first-run login required). See `gzh-article-pipeline/scripts/chrome_bridge.py`.
 
-**2. Manual CLI Install**
+**2. Install from a Clone / Manual Install**
 ```bash
-git clone https://github.com/lukaizj/gzh-article-pipeline.git /tmp/gzh-pipeline
+git clone https://github.com/lukaizj/gzh-article-pipeline.git
+cd gzh-article-pipeline
+bash install.sh                    # all agents; or --agent codex|claude|antigravity
+# Windows PowerShell: .\install.ps1 -Agent codex (if execution policy blocks it: powershell -ExecutionPolicy Bypass -File .\install.ps1 -Agent codex)
+```
+
+Prefer not to use the script? Copy the four skill folders manually:
+
+```bash
 SKILLS_DIR="${CODEX_HOME:-$HOME/.codex}/skills"   # Claude Code: ~/.claude/skills | Antigravity: ~/.gemini/config/skills
 mkdir -p "$SKILLS_DIR"
-cp -R /tmp/gzh-pipeline/{gzh-article-pipeline,wechat-content-analysis,aihot,last30days} "$SKILLS_DIR/"
-pip3 install -r /tmp/gzh-pipeline/requirements.txt
+cp -R gzh-article-pipeline wechat-content-analysis aihot last30days "$SKILLS_DIR/"
+pip3 install -r requirements.txt
 ```
 
 **3. Repository Tree (All Linked Skills Bundled)**
 ```text
 gzh-article-pipeline/
+├── install.sh / install.ps1                  # One-click installers (macOS/Linux, Windows)
 ├── CLIENT_PROMPT_CARD(.en).md                # Natural-language prompt cards
 ├── requirements.txt                          # requests / Pillow
 ├── gzh-article-pipeline/                     # Full end-to-end publishing skill
@@ -180,6 +244,25 @@ This repository bundles two third-party open-source skills for cross-checking **
   - Upstream repo: <https://github.com/woyin2024/lengyi-title> (MIT License)
 - **`ponyo-cover-anchor-system`** — Xiaohongshu & WeChat high-CTR cover "Information Density × Visual Anchors" system, inspiring our `0.05` commercial poster prompt templates, paint-brush banners with burst ticks, `>= 7:1` contrast threshold, and 5-point quick rescue checklist.
   - Upstream repo: <https://github.com/lukaizj/ponyo-cover-anchor-system> (MIT License)
+
+---
+
+## FAQ
+
+**Can I use it without a WeChat AppID / AppSecret?**
+Yes. Topic picking, writing, offline QA and layout need no WeChat credentials. You only need them (Step 2 above) to push finished articles into the draft box.
+
+**Will it publish automatically?**
+No. The pipeline only pushes to the WeChat draft box; publishing is always your manual decision.
+
+**Does it work on Windows?**
+Yes — use the PowerShell one-click installer above. Features that reuse your Chrome login (analytics, image failover) rely on Playwright and your local Chrome; the installer sets up the Python dependencies for you.
+
+**Are my credentials and account data safe?**
+Everything runs locally. `config.json`, account data and token caches are excluded by `.gitignore` by default; never paste real secrets into issues or group chats.
+
+**How do I update?**
+Re-run the one-click install command. Your existing configuration and account data are preserved, and same-named folders are backed up first.
 
 ---
 

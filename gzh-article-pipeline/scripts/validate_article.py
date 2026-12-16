@@ -79,15 +79,24 @@ EMPTY_CLICKBAIT_WORDS = [
 AI_BUZZWORDS = [
     "赋能", "抓手", "打法", "闭环", "颗粒度", "对齐", "沉淀",
     "方法论前置", "底层逻辑", "心智", "调性",
+    "价值重构", "无独有偶", "毫不夸张地说", "换句话说",
+    "说白了", "意味着什么", "这意味着", "本质上",
+    "不可否认", "值得注意的是", "不难发现",
 ]
 AI_PATTERNS = [
     r"在当今.{0,15}的时代",
+    r"随着.{0,12}(?:发展|普及|推进)",
     r"众所周知",
     r"不言而喻",
     r"综上所述",
     r"总而言之",
     r"最后总结一下",
-    r"不仅.{1,25}而且",
+    r"让我们来看看",
+    r"接下来让我们",
+    r"看热闹归看热闹",
+    r"(号主实操小结|翻阅小结|实测小结|号主前线追踪)",
+    r"不仅.{1,25}(而且|还要|还能|还支持|甚至)",
+    r"第一[，,、：:].{4,180}第二[，,、：:].{4,180}第三[，,、：:]",
     r"!!!+",
 ]
 
@@ -390,13 +399,21 @@ def run_validation(path: Path, title: str, min_cjk: int, max_cjk: int, profile: 
         "examples": long_paras[:5],
     })
 
-    # 4. AI buzzwords & mechanical endings (忽略书名号/方括号内原软件菜单名如「沉淀到 Obsidian」)
+    # 4. AI buzzwords, mechanical endings & punctuation tells (忽略「」内原软件菜单名)
     plain_no_ui_quotes = re.sub(r"「[^」]{1,20}」", "", plain)
     ai_hits = [w for w in AI_BUZZWORDS if w in plain_no_ui_quotes]
     pat_hits = [p for p in AI_PATTERNS if re.search(p, plain)]
-    record("ai_buzzwords", "warning" if (ai_hits or pat_hits) else "pass", {
+    punct_notes = []
+    prose_joined = "\n".join(paragraphs)
+    if "——" in prose_joined:
+        punct_notes.append("正文出现破折号「——」，建议改用逗号或句号保持口语呼吸")
+    dq_pairs = len(re.findall(r"“[^”]{1,40}”", prose_joined))
+    if dq_pairs >= 3:
+        punct_notes.append(f"正文使用 {dq_pairs} 处双引号“”，建议改用「」或不加引号降低书面报告味")
+    record("ai_buzzwords", "warning" if (ai_hits or pat_hits or punct_notes) else "pass", {
         "buzzwords": ai_hits,
         "mechanical_patterns": pat_hits,
+        "warnings": punct_notes,
     })
 
     # 5. Compliance & word-boundary scan

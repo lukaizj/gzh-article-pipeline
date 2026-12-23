@@ -281,7 +281,7 @@ Local-first by design (`.gitignore` excludes `config.json`, `account_empirical_p
   </tr>
 </table>
 
-<details>
+<details open>
 <summary><strong>WeChat Community Group & Sponsorship</strong></summary>
 
 | AI Tools WeChat Group | Sponsor |

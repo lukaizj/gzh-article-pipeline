@@ -284,7 +284,7 @@ gzh-article-pipeline/
   </tr>
 </table>
 
-<details>
+<details open>
 <summary><strong>微信交流群与赞赏支持</strong></summary>
 
 | AI 好用工具交流群 | 赞赏支持 |

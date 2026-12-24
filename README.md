@@ -269,6 +269,18 @@ gzh-article-pipeline/
 
 ---
 
+## Star History
+
+<a href="https://www.star-history.com/#lukaizj/gzh-article-pipeline&Date">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=lukaizj/gzh-article-pipeline&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=lukaizj/gzh-article-pipeline&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=lukaizj/gzh-article-pipeline&type=Date" width="760" />
+ </picture>
+</a>
+
+---
+
 ## 交流支持 (Contact)
 
 本地运行，`.gitignore` 默认屏蔽 `config.json`、`account_empirical_profile.json` 与 Token 缓存；MIT 协议开源，欢迎 [Issue](https://github.com/lukaizj/gzh-article-pipeline/issues) / PR 或 [Star](https://github.com/lukaizj/gzh-article-pipeline) 支持。

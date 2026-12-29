@@ -40,12 +40,16 @@
 流水线直接推送到公众号后台的**真实草稿箱成稿**，以及不同风格的 `21:9` 封面实战对比：
 
 <p align="center">
-  <img src="assets/showcase-draftbox.jpg" alt="微信公众号真实草稿箱成稿展示" width="540" style="border-radius: 8px; border: 1px solid #e5e7eb;" />
+  <img src="assets/showcase-draftbox.jpg" alt="微信公众号真实草稿箱成稿展示" width="640" style="border-radius: 8px; border: 1px solid #e5e7eb;" />
 </p>
 
-<p align="center">
-  <img src="assets/showcase-covers-v2.jpg" alt="一文一风格高张力21:9封面实战展示" width="540" style="border-radius: 8px; border: 1px solid #e5e7eb;" />
-</p>
+<table align="center">
+  <tr>
+    <td align="center"><img src="assets/showcase-cover-1.jpg" width="240" alt="暗调实机面板风" style="border-radius: 6px;" /></td>
+    <td align="center"><img src="assets/showcase-cover-2.jpg" width="240" alt="浅冷红圈实测风" style="border-radius: 6px;" /></td>
+    <td align="center"><img src="assets/showcase-cover-3.jpg" width="240" alt="斜切撞色真机风" style="border-radius: 6px;" /></td>
+  </tr>
+</table>
 
 ---
 
@@ -173,7 +177,7 @@ python3 wechat-content-analysis/scripts/pull_and_analyze_mp.py --limit 30
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=lukaizj/gzh-article-pipeline&type=Date&theme=dark" />
     <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=lukaizj/gzh-article-pipeline&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=lukaizj/gzh-article-pipeline&type=Date" width="560" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=lukaizj/gzh-article-pipeline&type=Date" width="760" />
   </picture>
 </a>
 

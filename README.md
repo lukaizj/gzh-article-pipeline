@@ -213,7 +213,7 @@ MIT 协议开源，欢迎 [Issue](https://github.com/lukaizj/gzh-article-pipelin
 
 | AI 好用工具交流群 | 赞赏支持 |
 | :---: | :---: |
-| <img src="assets/wechat-group-1230.jpg" width="140" alt="奇点造物所 AI 好用工具交流群" style="border-radius: 8px;" /> | <img src="assets/sponsor.png" width="140" alt="微信赞赏支持" style="border-radius: 8px;" /> |
+| <img src="assets/wechat-group-0105.jpg" width="140" alt="奇点造物所 AI 好用工具交流群" style="border-radius: 8px;" /> | <img src="assets/sponsor.png" width="140" alt="微信赞赏支持" style="border-radius: 8px;" /> |
 | **扫码入群（过期请加主理人微信备注 <code>开源</code> 拉群）** | **觉得省时，请作者喝杯冰美式** |
 
 </details>

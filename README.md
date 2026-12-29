@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/hero-banner.jpg" alt="GZH Article Pipeline Banner" width="760" style="border-radius: 8px;" />
+  <img src="assets/hero-banner.jpg" alt="GZH Article Pipeline Banner" width="560" style="border-radius: 8px;" />
 </p>
 
 <p align="center">
@@ -40,11 +40,11 @@
 流水线直接推送到公众号后台的**真实草稿箱成稿**，以及不同风格的 `21:9` 封面实战对比：
 
 <p align="center">
-  <img src="assets/showcase-draftbox.jpg" alt="微信公众号真实草稿箱成稿展示" width="760" style="border-radius: 8px; border: 1px solid #e5e7eb;" />
+  <img src="assets/showcase-draftbox.jpg" alt="微信公众号真实草稿箱成稿展示" width="540" style="border-radius: 8px; border: 1px solid #e5e7eb;" />
 </p>
 
 <p align="center">
-  <img src="assets/showcase-covers-v2.jpg" alt="一文一风格高张力21:9封面实战展示" width="760" style="border-radius: 8px; border: 1px solid #e5e7eb;" />
+  <img src="assets/showcase-covers-v2.jpg" alt="一文一风格高张力21:9封面实战展示" width="540" style="border-radius: 8px; border: 1px solid #e5e7eb;" />
 </p>
 
 ---
@@ -173,7 +173,7 @@ python3 wechat-content-analysis/scripts/pull_and_analyze_mp.py --limit 30
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=lukaizj/gzh-article-pipeline&type=Date&theme=dark" />
     <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=lukaizj/gzh-article-pipeline&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=lukaizj/gzh-article-pipeline&type=Date" width="760" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=lukaizj/gzh-article-pipeline&type=Date" width="560" />
   </picture>
 </a>
 
@@ -189,8 +189,8 @@ MIT 协议开源，欢迎 [Issue](https://github.com/lukaizj/gzh-article-pipelin
     <th align="center" width="50%">主理人微信（备注 <code>开源</code> 或 <code>部署</code>）</th>
   </tr>
   <tr>
-    <td align="center"><img src="assets/mp-qidian-card.png" width="220" alt="微信搜一搜：奇点造物所" /></td>
-    <td align="center"><img src="assets/wechat-card.png" width="220" alt="微信搜一搜：lukai391424" /></td>
+    <td align="center"><img src="assets/mp-qidian-card.png" width="180" alt="微信搜一搜：奇点造物所" /></td>
+    <td align="center"><img src="assets/wechat-card.png" width="180" alt="微信搜一搜：lukai391424" /></td>
   </tr>
 </table>
 
@@ -199,7 +199,7 @@ MIT 协议开源，欢迎 [Issue](https://github.com/lukaizj/gzh-article-pipelin
 
 | AI 好用工具交流群 | 赞赏支持 |
 | :---: | :---: |
-| <img src="assets/wechat-group-1230.jpg" width="160" alt="奇点造物所 AI 好用工具交流群" style="border-radius: 8px;" /> | <img src="assets/sponsor.png" width="160" alt="微信赞赏支持" style="border-radius: 8px;" /> |
+| <img src="assets/wechat-group-1230.jpg" width="140" alt="奇点造物所 AI 好用工具交流群" style="border-radius: 8px;" /> | <img src="assets/sponsor.png" width="140" alt="微信赞赏支持" style="border-radius: 8px;" /> |
 | **扫码入群（过期请加主理人微信备注 <code>开源</code> 拉群）** | **觉得省时，请作者喝杯冰美式** |
 
 </details>

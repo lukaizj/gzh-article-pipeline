@@ -30,7 +30,8 @@
   <a href="#一键安装与配置">安装配置</a> •
   <a href="#常用指令">常用指令</a> •
   <a href="#常见问题">常见问题</a> •
-  <a href="#交流支持">交流支持</a>
+  <a href="#交流支持">交流支持</a> •
+  <a href="https://lukaizj.github.io/prompt-gallery/">AI 配图提示词画廊 ↗</a>
 </p>
 
 ---
@@ -180,6 +181,15 @@ python3 wechat-content-analysis/scripts/pull_and_analyze_mp.py --limit 30
     <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=lukaizj/gzh-article-pipeline&type=Date" width="760" />
   </picture>
 </a>
+
+---
+
+## 同作者开源 · AI 配图提示词库
+
+写推文需要封面、海报、插画或写真配图灵感？欢迎顺手逛逛我的另一个开源项目 **[Prompt Gallery](https://github.com/lukaizj/prompt-gallery)** ![Stars](https://img.shields.io/github/stars/lukaizj/prompt-gallery?style=flat-square&color=c9a96e&labelColor=181614)：
+
+- 收录 **27,035 条** AI 图像与可复制提示词（14 大类 / 100 小类，含海报设计、插画艺术、人像写真、产品电商、视频画风图鉴等）
+- 即开即用的 **[在线画廊 ↗](https://lukaizj.github.io/prompt-gallery/)**（支持中英同义词检索、模型筛选、本地收藏与随机翻牌灵感抽签）
 
 ---
 

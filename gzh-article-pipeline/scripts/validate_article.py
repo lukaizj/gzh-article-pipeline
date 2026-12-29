@@ -41,7 +41,11 @@ TITLE_JARGON_BLACKLIST = [
 ]
 TITLE_GEEK_LABELS = ["GitHub", "开源", "万星"]
 LOW_ECPM_BAIT_WORDS = ["白嫖", "破解版", "全网看剧", "打游戏"]
-HARD_BANNED_WORDS = ["逼氪"]
+HARD_BANNED_WORDS = ["逼氪", "副业赚钱", "赚取额外收益", "网赚项目", "兼职赚钱", "在家赚钱", "稳赚不赔"]
+HARD_BANNED_PATTERNS = [
+    (r"(AI|做|搞).{0,6}副业.{0,8}(赚钱|变现|收益|接单|回本)", "严禁网赚/副业赚钱指导类表达，防触发微信「不良信息-推广兼职/赚钱方法」限流"),
+    (r"(教你|带你|手把手).{0,8}(赚|变现|接单|月入|日入)", "严禁教人赚钱/月入日入/接单类标题与正文诱导，防触发推荐降权"),
+]
 PUBLIC_AUDIENCE_KEYWORDS = [
     "电脑", "手机", "浏览器", "微信", "U盘", "电视", "大屏", "汽车",
     "PDF", "合同", "发票", "银行", "证券", "密码", "金库", "会员", "VIP",
@@ -419,10 +423,13 @@ def run_validation(path: Path, title: str, min_cjk: int, max_cjk: int, profile: 
     # 5. Compliance & word-boundary scan
     comp_hard = []
     comp_warn = []
-    for w in HARD_BANNED_WORDS:
-        if w in raw:
-            comp_hard.append(f"触发绝对死刑词: {w}")
     scan_target = f"{effective_title}\n{plain}"
+    for w in HARD_BANNED_WORDS:
+        if w in raw or w in effective_title:
+            comp_hard.append(f"触发绝对死刑词: {w}")
+    for pat, msg in HARD_BANNED_PATTERNS:
+        if re.search(pat, scan_target):
+            comp_hard.append(msg)
     for pat, msg in COMPLIANCE_REDLINES:
         if re.search(pat, scan_target):
             comp_warn.append(msg)

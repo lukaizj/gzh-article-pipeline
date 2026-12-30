@@ -31,7 +31,8 @@
   <a href="#常用指令">常用指令</a> •
   <a href="#常见问题">常见问题</a> •
   <a href="#交流支持">交流支持</a> •
-  <a href="https://lukaizj.github.io/prompt-gallery/">AI 配图提示词画廊 ↗</a>
+  <a href="https://lukaizj.github.io/prompt-gallery/">AI 配图提示词画廊 ↗</a> •
+  <a href="https://lukaizj.github.io/video-prompt-hub/">AI 视频提示词画廊 ↗</a>
 </p>
 
 ---
@@ -190,6 +191,8 @@ python3 wechat-content-analysis/scripts/pull_and_analyze_mp.py --limit 30
 
 - 收录 **27,035 条** AI 图像与可复制提示词（14 大类 / 100 小类，含海报设计、插画艺术、人像写真、产品电商、视频画风图鉴等）
 - 即开即用的 **[在线画廊 ↗](https://lukaizj.github.io/prompt-gallery/)**（支持中英同义词检索、模型筛选、本地收藏与随机翻牌灵感抽签）
+
+同时也在维护姐妹站 **[Video Prompt Hub](https://github.com/lukaizj/video-prompt-hub)** ![Stars](https://img.shields.io/github/stars/lukaizj/video-prompt-hub?style=flat-square&color=d2b483&labelColor=111110) — 收录 **6,279 条**带真实画面的 AI 视频提示词（覆盖 Seedance 2.5 / Veo 3.1 / Sora 2 / Kling 4.0 与 377 条 Muse 专区），**[在线体验 ↗](https://lukaizj.github.io/video-prompt-hub/)**。
 
 ---
 

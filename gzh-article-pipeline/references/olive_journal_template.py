@@ -483,6 +483,241 @@ def strong_editorial(text):
     """
     return f'<strong style="color:#cf4436;font-weight:700;"><span leaf="">{text}</span></strong>'
 
+
+# ============================================================
+# center_editorial 主题组件（居中短句 + 三色语义高亮 + 专属行内小贴纸）
+# ============================================================
+STICKER_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "stickers")
+STICKER_MAP = {
+    "吃瓜": "01_chigua.png",
+    "查证": "02_chazheng.png",
+    "疑惑": "03_yihuo.png",
+    "无语": "04_wuyu.png",
+    "顶锅盖": "05_dingguogai.png",
+    "真香": "06_zhenxiang.png",
+    "破防": "07_pofang.png",
+    "爆肝": "08_baogan.png",
+    "星标": "09_xingbiao.png",
+    "先存着": "10_shoucang.png",
+    "chigua": "01_chigua.png",
+    "chazheng": "02_chazheng.png",
+    "yihuo": "03_yihuo.png",
+    "wuyu": "04_wuyu.png",
+    "dingguogai": "05_dingguogai.png",
+    "zhenxiang": "06_zhenxiang.png",
+    "pofang": "07_pofang.png",
+    "baogan": "08_baogan.png",
+    "xingbiao": "09_xingbiao.png",
+    "shoucang": "10_shoucang.png",
+}
+STICKER_EMOJI_FALLBACK = {
+    "01_chigua.png": "🍉",
+    "02_chazheng.png": "🔍",
+    "03_yihuo.png": "❓",
+    "04_wuyu.png": "😑",
+    "05_dingguogai.png": "🫣",
+    "06_zhenxiang.png": "👍",
+    "07_pofang.png": "🤯",
+    "08_baogan.png": "☕",
+    "09_xingbiao.png": "⭐",
+    "10_shoucang.png": "🔖",
+}
+
+
+def p_center(text, margin_bottom=26):
+    """居中短句正文（冷板岩蓝灰 #495970，15px / 30px 行高 / 1.6px 字距，支持 <br /> 断行）。
+    不外包 <span leaf="">，交给 LeafWrapper.wrap() 自动包裹文本节点，防止嵌套 strong/pill/img 失效。
+    """
+    return (
+        f'<p style="margin:0 10px {margin_bottom}px;text-align:center;font-size:15px;line-height:30px;'
+        f'letter-spacing:1.6px;color:#495970;'
+        f'font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,sans-serif;">'
+        f'{text}</p>'
+    )
+
+
+def aside_note(text, margin_bottom=24):
+    """居中浅灰括号吐槽小字（#94a3b8 / 13px）。"""
+    return (
+        f'<p style="margin:-14px 10px {margin_bottom}px;text-align:center;font-size:13px;line-height:26px;'
+        f'letter-spacing:1px;color:#94a3b8;'
+        f'font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,sans-serif;">'
+        f'{text}</p>'
+    )
+
+
+def pill_blue(text, bg="#ebf5ff", fg="#174ea6"):
+    """浅蓝胶囊金句高亮（微信安全内联样式）。"""
+    return (
+        f'<span style="background-color:{bg};color:{fg};font-weight:700;'
+        f'padding:3px 8px;border-radius:6px;line-height:1.5;">{text}</span>'
+    )
+
+
+def strong_slate(text):
+    """深炭黑加粗（数字、硬结论）。"""
+    return f'<strong style="color:#243242;font-weight:700;">{text}</strong>'
+
+
+def strong_sky(text):
+    """亮天蓝加粗（工具名、原话、推荐项）。"""
+    return f'<strong style="color:#2492eb;font-weight:700;">{text}</strong>'
+
+
+def strong_coral(text):
+    """珊瑚红加粗（炸裂观点、踩坑警示）。"""
+    return f'<strong style="color:#ee6055;font-weight:700;">{text}</strong>'
+
+
+def inline_sticker(name, images_dir=None, height=30, alt=None, fallback_emoji=True):
+    """
+    嵌入句子末尾的 30px Retina 超清透明底专属头像行内小贴纸。
+    - 若 assets/stickers/<name>.png 存在：导出 96px（3x Retina）*_s96.png 并锁死 width/height/data-w。
+    - 若新用户尚未 DIY 贴纸：自动优雅降级为对应原生 Emoji（zero 破图），详见 references/diy_stickers_and_themes.md。
+    """
+    fname = STICKER_MAP.get(name, name if str(name).endswith(".png") else f"{name}.png")
+    src_path = os.path.join(STICKER_DIR, fname)
+    if not os.path.isfile(src_path):
+        if fallback_emoji:
+            return STICKER_EMOJI_FALLBACK.get(fname, "")
+        return ""
+    out_fname = fname.replace(".png", "_s96.png")
+    render_h = int(height)
+    render_w = render_h
+    try:
+        from PIL import Image
+        with Image.open(src_path) as im:
+            sw, sh = im.size
+            render_w = max(20, int(round(sw * render_h / max(sh, 1))))
+            if images_dir:
+                os.makedirs(images_dir, exist_ok=True)
+                dst_path = os.path.join(images_dir, out_fname)
+                phys_h = 96
+                phys_w = max(60, int(round(sw * phys_h / max(sh, 1))))
+                im.resize((phys_w, phys_h), Image.Resampling.LANCZOS).save(dst_path, "PNG", optimize=True)
+    except Exception:
+        if images_dir:
+            import shutil
+            os.makedirs(images_dir, exist_ok=True)
+            shutil.copy2(src_path, os.path.join(images_dir, out_fname))
+    label = alt or name
+    return (
+        f'<img src="{out_fname}" alt="{label}" width="{render_w}" height="{render_h}" data-w="{render_w}" '
+        f'style="display:inline-block;width:{render_w}px;height:{render_h}px;max-width:{render_w}px;vertical-align:-8px;margin:0 3px;border:0;" />'
+    )
+
+
+def section_banner_center(line1, line2=None):
+    """纯粹 center_editorial 胶囊问句章节横幅（浅天蓝底渐层 + 深灰细描边）。"""
+    l2_html = f'<br /><strong style="color:#243242;font-weight:800;">{line2}</strong>' if line2 else ""
+    return (
+        f'<section style="margin:34px 10px 22px;text-align:center;">'
+        f'<section style="display:inline-block;width:92%;max-width:520px;box-sizing:border-box;'
+        f'border:1.5px solid #243242;border-radius:999px;overflow:hidden;'
+        f'background:linear-gradient(180deg,#ffffff 0%,#ffffff 48%,#eaf4ff 48%,#d8ecff 100%);'
+        f'padding:14px 20px;font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,sans-serif;">'
+        f'<p style="margin:0;font-size:15.5px;line-height:1.55;letter-spacing:0.6px;color:#243242;text-align:center;">'
+        f'<strong style="color:#243242;font-weight:800;">{line1}</strong>{l2_html}'
+        f'</p></section></section>'
+    )
+
+
+def evidence_card(img_filename, guide_text=None, pill_label=None, summary=None, pill_bg="#2492eb"):
+    """三重圆角证据/截图卡片：外层 #f7f7f7 -> 描边 #ebebeb -> 内衬 #ffffff。"""
+    guide_html = (
+        f'<p style="margin:26px 10px 10px;text-align:center;font-size:12.5px;font-weight:600;'
+        f'letter-spacing:1.2px;color:#8c9bb0;'
+        f'font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,sans-serif;">'
+        f'{guide_text}</p>'
+        if guide_text else ""
+    )
+    meta_html = ""
+    if pill_label or summary:
+        pill_html = (
+            f'<span style="display:inline-block;background:{pill_bg};color:#ffffff;font-size:12px;'
+            f'font-weight:700;padding:2px 10px;border-radius:999px;margin-bottom:6px;">{pill_label}</span><br />'
+            if pill_label else ""
+        )
+        sum_html = f'<span style="font-size:13px;line-height:1.7;color:#495970;">{summary}</span>' if summary else ""
+        meta_html = f'<section style="margin:10px 4px 2px;text-align:left;">{pill_html}{sum_html}</section>'
+    return (
+        f'{guide_html}'
+        f'<section style="margin:0 4px 26px;background:#f7f7f7;border-radius:19px;padding:1px;">'
+        f'<section style="background:#ebebeb;border-radius:18px;padding:1px;">'
+        f'<section style="background:#ffffff;border-radius:16px;padding:7px;text-align:center;">'
+        f'<img src="{img_filename}" style="display:block;width:100%;height:auto;border-radius:10px;" />'
+        f'{meta_html}'
+        f'</section></section></section>'
+    )
+
+
+def info_card_center(title, items):
+    """纯粹 center_editorial 速查清单卡（三重圆角灰白底 + 彩色左竖条）。items: [(tag, desc, accent_hex), ...]"""
+    rows_html = "".join(
+        f'<section style="background:#ffffff;border:1px solid #ebebeb;border-left:4px solid {acc};'
+        f'border-radius:10px;padding:10px 14px;margin-bottom:8px;text-align:left;">'
+        f'<p style="margin:0;font-size:14px;line-height:1.65;color:#243242;">'
+        f'<strong style="color:#243242;font-weight:700;">{tag}</strong></p>'
+        f'<p style="margin:2px 0 0;font-size:13px;line-height:1.6;color:#495970;">{desc}</p>'
+        f'</section>'
+        for tag, desc, acc in items
+    )
+    return (
+        f'<section style="margin:10px 4px 26px;background:#f7f7f7;border-radius:19px;padding:1px;">'
+        f'<section style="background:#ebebeb;border-radius:18px;padding:1px;">'
+        f'<section style="background:#f9fafb;border-radius:16px;padding:12px;'
+        f'font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,sans-serif;">'
+        f'<p style="margin:0 0 10px;text-align:center;font-size:13px;font-weight:700;letter-spacing:1.2px;color:#2492eb;">{title}</p>'
+        f'{rows_html}'
+        f'</section></section></section>'
+    )
+
+
+def command_card_center(label, code_text):
+    """浅蓝灰极简命令/口令卡（与 center_editorial 同色系）。"""
+    safe_code = code_text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\n", "<br />")
+    return (
+        f'<section style="margin:6px 4px 24px;background:#f7f7f7;border-radius:16px;padding:1px;">'
+        f'<section style="background:#e8eef5;border-radius:15px;padding:1px;">'
+        f'<section style="background:#f5f8fc;border-radius:14px;padding:12px 14px;text-align:left;'
+        f'font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,sans-serif;">'
+        f'<p style="margin:0 0 6px;font-size:12px;font-weight:700;color:#2492eb;letter-spacing:0.6px;">{label}</p>'
+        f'<p style="margin:0;font-size:12.5px;line-height:1.7;color:#243242;word-break:break-all;'
+        f'font-family:ui-monospace,Menlo,Consolas,monospace;">{safe_code}</p>'
+        f'</section></section></section>'
+    )
+
+
+def portal_card_center(url, title, meta_line=None, tip=None):
+    """纯粹 center_editorial 仓库/链接卡。"""
+    meta_html = f'<p style="margin:4px 0 0;font-size:12px;color:#8c9bb0;text-align:center;">{meta_line}</p>' if meta_line else ""
+    tip_html = f'<p style="margin:8px 0 0;font-size:12.5px;line-height:1.65;color:#495970;text-align:center;">{tip}</p>' if tip else ""
+    return (
+        f'<section style="margin:18px 4px 24px;background:#f7f7f7;border-radius:19px;padding:1px;">'
+        f'<section style="background:#ebebeb;border-radius:18px;padding:1px;">'
+        f'<section style="background:#ffffff;border-radius:16px;padding:16px 14px;text-align:center;'
+        f'font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,sans-serif;">'
+        f'<p style="margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:1.2px;color:#2492eb;">项目地址</p>'
+        f'<p style="margin:0;font-size:14.5px;font-weight:700;color:#243242;">{title}</p>'
+        f'<p style="margin:6px 0 0;font-size:12.5px;color:#174ea6;background:#ebf5ff;display:inline-block;'
+        f'padding:4px 10px;border-radius:6px;word-break:break-all;">{url}</p>'
+        f'{meta_html}{tip_html}'
+        f'</section></section></section>'
+    )
+
+
+def outro_center_card(slogan, author=None, include_mp_profile=True):
+    """纯粹极简收尾：细灰分隔线 + 一句金句 + 微信官方关注名片（自动读取 config.json 的 default_author）。"""
+    display_author = author or _TEMPLATE_CFG.get("default_author", "你的公众号名称")
+    mp_html = mp_profile_card() if include_mp_profile else ""
+    return (
+        f'<section style="margin:30px 10px 16px;border-top:1px solid #ebebeb;padding-top:18px;text-align:center;'
+        f'font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Hiragino Sans GB,sans-serif;">'
+        f'<p style="margin:0 0 6px;font-size:16px;font-weight:800;letter-spacing:1px;color:#243242;">{slogan}</p>'
+        f'<p style="margin:0 0 14px;font-size:11.5px;color:#94a3b8;">© {display_author} · 实测整理</p>'
+        f'</section>{mp_html}'
+    )
+
 def test_case_card(case_no, title, prompt_text, result_summary, evidence=None):
     """
     真机硬核实测卡片 (Edge-Case Torture Test Card)
@@ -604,25 +839,27 @@ def inject_wechat_darkmode(html_str):
             bg_val = bg_m.group(1).strip().lower()
             if bg_val in ("#1e1f23", "#2b2d32"):
                 dm_attrs.append('data-darkmode-bgcolor="#1e1f23"')
-            elif bg_val in ("#fdfdf8", "#f7f8f4", "#f4f9fb", "#fbfaf4", "#fcfcf9", "#ffffff"):
+            elif bg_val in ("#fdfdf8", "#f7f8f4", "#f4f9fb", "#fbfaf4", "#fcfcf9", "#ffffff", "#f7f7f7"):
                 dm_attrs.append('data-darkmode-bgcolor="#232421"')
-            elif bg_val in ("#eeefe9", "#f3f4ee"):
+            elif bg_val in ("#eeefe9", "#f3f4ee", "#ebebeb"):
                 dm_attrs.append('data-darkmode-bgcolor="#2c2d29"')
+            elif bg_val == "#ebf5ff":
+                dm_attrs.append('data-darkmode-bgcolor="#1e3a5f"')
 
         fg_m = re.search(r'(?:^|;)\s*color:\s*([^;]+)', style, re.I)
         if fg_m:
             fg_val = fg_m.group(1).strip().lower()
-            if fg_val in ("#23251d", "rgba(0,0,0,0.92)", "#1e293b", "#1e1f23"):
+            if fg_val in ("#23251d", "rgba(0,0,0,0.92)", "#1e293b", "#1e1f23", "#243242"):
                 dm_attrs.append('data-darkmode-color="#e5e6df"')
-            elif fg_val in ("#4d4f46", "#4a4a45", "rgba(0,0,0,0.9)", "#333333"):
+            elif fg_val in ("#4d4f46", "#4a4a45", "rgba(0,0,0,0.9)", "#333333", "#495970"):
                 dm_attrs.append('data-darkmode-color="#d0d1ca"')
-            elif fg_val in ("#65675e", "#888888", "#9ea096", "#7c7e75", "#85877e"):
+            elif fg_val in ("#65675e", "#888888", "#9ea096", "#7c7e75", "#85877e", "#94a3b8", "#8c9bb0"):
                 dm_attrs.append('data-darkmode-color="#9ca095"')
             elif fg_val == "#00997f":
                 dm_attrs.append('data-darkmode-color="#34d399"')
-            elif fg_val in ("#ff4c41", "#cf4436"):
+            elif fg_val in ("#ff4c41", "#cf4436", "#ee6055"):
                 dm_attrs.append('data-darkmode-color="#f87171"')
-            elif fg_val == "#2e6cc4":
+            elif fg_val in ("#2e6cc4", "#2492eb", "#174ea6"):
                 dm_attrs.append('data-darkmode-color="#60a5fa"')
             if not bg_m:
                 dm_attrs.append('data-darkmode-bgcolor="transparent"')

@@ -121,10 +121,12 @@ python3 scripts/check_setup.py --json
      * **路线 D（K12 教育 / 笔记整理 / 学科图谱）—「暖阳书桌 / 黑板手绘批注风」**：教室黑板绿 `#1E4D3B` 撞暖米白笔记纸 `#FDFCF7` + 红笔圈注与手绘知识连线箭头，强化课堂/错题本代入感；
      * **路线 E（突发预热 / 横评 / 大厂深度）—「官方原帧直出 / VS 对决 / 3D 全息展台」**：含 `Nano Banana 3` 原图居中扩延风、左右 `VS` 对比、品牌 IP 双分栏与 `3D` 展台。
    - **原生 `21:9` / `16:9` 安全视窗保障**：核心标题、台词与人脸严格收在 `2.35:1` 中心安全带（上下留白 `12%+`），正文实测文仍只贴**一手实机/官方截图或转码 `.gif` 动图 + `meme_card` 表情包**。
-3. **内联 HTML 组装双轨分支（按题材选轻量或刊物风）**：
-   - **深度长文 / AI 选型评测 / 复杂教程**：继续使用 `references/olive_journal_template.py` 标准组件（`section_title` + `p` + `hl`/`strong`/`code_inline` + `summary_30s_card` + `author_ramble_card` + `comparison_table` + `divider` + `quote_card`）；
-   - **工具/平替实测（`tool_review`）**：优先调用 `olive_journal_template.py` 的**裸感呼吸组件**——`p_native()`（`15px` 近纯黑 `rgba(0,0,0,0.9)`、`1.6` 行高、左对齐）、`section_title_native()`（`20px` 无框加粗 + `44px` 段前大留白）、`strong_native()`（克制单一 `#00997F` 主色）、`screenshot_card()`（去厚框长题注，突出真实软件界面），不堆大表与代码块；
-   - 两套模式文末均统一保留入口传送门卡片、轻量 `outro_follow_card` 及 **「本公众号」微信官方名片（`mp_profile_card()` / `<mp-common-profile>`，配置了 `mp_profile.biz_id` 时自动插入）**；🚨 严禁顶部重复标题块与文末评论区盖楼引导/暗号诱饵。
+3. **内联 HTML 组装三套独立皮肤（首次使用可让用户 3 选 1，默认推荐 `center_editorial`）**：
+   > 💡 **新用户引导提示**：若用户首次写稿且未指定排版风格，先用一句话给出 3 套皮肤选项（**`center_editorial` 居中短句风 / `olive_journal` 经典橄榄刊物风 / `tool_review` 裸感左对齐实测风**），并提示可按 [`references/diy_stickers_and_themes.md`](references/diy_stickers_and_themes.md) 用自己头像 2 分钟 DIY 专属 10 枚透明底行内小贴纸（没贴纸时自动优雅降级为原生 Emoji，零破图）。同一篇文章严格只用一套皮肤，严禁混搭。
+   - **默认主皮肤 `center_editorial`（冷蓝灰居中短句轻刊物风）**：使用 `olive_journal_template.py` 纯粹组件——`p_center()`（`#495970`、`15px`、`30px` 行高、`1.6px` 字距、`<br />` 短行，**勿外包 `<span leaf="">`**）+ `aside_note()`（浅灰括号吐槽）+ `pill_blue()`（浅蓝胶囊金句）+ `strong_slate`/`strong_sky`/`strong_coral` + `section_banner_center()`（胶囊问句横幅）+ `evidence_card()`（三重圆角证据卡）+ `info_card_center()`（速查清单卡）+ `command_card_center()`（浅蓝灰命令卡）+ `portal_card_center()` + `outro_center_card()`；行内贴纸用 `inline_sticker(name, images_dir=..., height=30)`（本地存在 PNG 时导出 `96px` `3×` Retina `*_s96.png` 并锁死 `width/height/data-w`，缺失时自动回退 Emoji）；
+   - **备选皮肤 A `olive_journal`（经典橄榄刊物风）**：适合深度横评、技术教程（`section_title` + `p` + `hl`/`strong`/`code_inline` + `summary_30s_card` + `author_ramble_card` + `comparison_table` + `divider` + `quote_card`）；
+   - **备选皮肤 B `tool_review`（裸感左对齐实测风）**：适合轻量软件测评（`p_native()` + `section_title_native()` + `strong_native()` + `screenshot_card()`，不堆大表与代码块）；
+   - 所有皮肤文末均统一保留 **「本公众号」微信官方名片（`mp_profile_card()` / `<mp-common-profile>`，配置了 `mp_profile.biz_id` 时自动插入）**；🚨 严禁顶部重复标题块与文末评论区盖楼引导/暗号诱饵。
    - **微信兼容性自动后处理 & 主题提取（`olive_journal_template` + `learn_theme.py`）**：`LeafWrapper.wrap()`（或 `clean_wechat_html()`）默认自动完成四项微信兼容性修复——① 中英文/数字间自动补呼吸空格（自动跳过 URL 与等宽代码块）；② `</strong>` 末尾中文标点外移并保持 `<span leaf="">` 包裹；③ 误写外链 `<a>` 自动转为上标脚注与底部参考区；④ 为卡片与文字自动注入 `data-darkmode-*` 夜间模式保护属性。遇到对标账号想复用排版皮肤时，可直接运行 `python3 scripts/learn_theme.py --url "<文章URL>" --name "<主题名>"` 提取至 `references/themes/` 并在构建脚本调用 `load_theme("<主题名>")`。
 4. **格式与 9 项质量合规门禁**：运行 `LeafWrapper` 与 `LeafValidator` 确保 100% `<span leaf="">` 包裹，且必须执行 `python3 scripts/validate_article.py --input "<HTML路径>" --title "<标题>" --profile <tool_review|standard|brief|deep>` 彻底通过后方可推送草稿箱；封面图须对照 `references/visual_system.md` 五节完成 7 维出图终检。
 

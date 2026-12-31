@@ -200,6 +200,8 @@ python3 wechat-content-analysis/scripts/pull_and_analyze_mp.py --limit 30
 
 MIT 协议开源，欢迎 [Issue](https://github.com/lukaizj/gzh-article-pipeline/issues) / PR 或点 [Star](https://github.com/lukaizj/gzh-article-pipeline)。
 
+> **商务合作 / 赞助 / 代部署**：赞助位合作、AI 工具推广、1v1 环境代部署或流程定制，请加主理人微信并备注 **`合作`**（非诚勿扰）。
+
 <table>
   <tr>
     <th align="center" width="50%">公众号：奇点造物所</th>

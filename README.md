@@ -216,9 +216,9 @@ MIT 协议开源，欢迎 [Issue](https://github.com/lukaizj/gzh-article-pipelin
 <details open>
 <summary><strong>微信交流群与赞赏支持</strong></summary>
 
-| AI 好用工具交流群 | 赞赏支持 |
-| :---: | :---: |
-| <img src="assets/wechat-group-0105.jpg" width="140" alt="奇点造物所 AI 好用工具交流群" style="border-radius: 8px;" /> | <img src="assets/sponsor.png" width="140" alt="微信赞赏支持" style="border-radius: 8px;" /> |
-| **扫码入群（过期请加主理人微信备注 <code>开源</code> 拉群）** | **觉得省时，请作者喝杯冰美式** |
+| AI 好用工具交流群（1 群） | AI 交流群（2 群） | 赞赏支持 |
+| :---: | :---: | :---: |
+| <img src="assets/wechat-group-0105.jpg" width="140" alt="奇点造物所 AI 好用工具交流群 1 群" style="border-radius: 8px;" /> | <img src="assets/wechat-group-2-0107.png" width="140" alt="奇点造物所 AI 交流群 2 群" style="border-radius: 8px;" /> | <img src="assets/sponsor.png" width="140" alt="微信赞赏支持" style="border-radius: 8px;" /> |
+| **1 群（若满/过期请扫 2 群）** | **2 群（失效请备注 <code>开源</code> 拉群）** | **觉得省时，请作者喝杯冰美式** |
 
 </details>

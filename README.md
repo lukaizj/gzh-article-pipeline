@@ -31,6 +31,7 @@
   <a href="#常用指令">常用指令</a> •
   <a href="#常见问题">常见问题</a> •
   <a href="#交流支持">交流支持</a> •
+  <a href="https://qidianforge.com/">奇点造物所工作站 ↗</a> •
   <a href="https://image.qidianforge.com/">AI 配图提示词画廊 ↗</a> •
   <a href="https://video.qidianforge.com/">AI 视频提示词画廊 ↗</a>
 </p>

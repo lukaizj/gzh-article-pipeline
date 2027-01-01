@@ -283,7 +283,7 @@ Re-run the one-click install command. Your existing configuration and account da
 Looking for AI cover, poster, illustration, or portrait prompt inspiration? Check out my companion open-source project **[Prompt Gallery](https://github.com/lukaizj/prompt-gallery)** ![Stars](https://img.shields.io/github/stars/lukaizj/prompt-gallery?style=flat-square&color=c9a96e&labelColor=181614):
 
 - **27,035** curated AI images & copy-ready prompts across 14 categories / 100 subcategories
-- Fast **[Live Gallery ↗](https://lukaizj.github.io/prompt-gallery/)** with bilingual search, model filters, local favorites, and random shuffle inspiration
+- Fast **[Live Gallery ↗](https://image.qidianforge.com/)** with bilingual search, model filters, local favorites, and random shuffle inspiration
 
 ---
 

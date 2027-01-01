@@ -28,7 +28,8 @@
   <a href="#features">Features</a> •
   <a href="#quick-start">Quick Start</a> •
   <a href="#faq">FAQ</a> •
-  <a href="#contact">Contact</a>
+  <a href="#contact">Contact</a> •
+  <a href="https://qidianforge.com/">Qidian Forge Hub ↗</a>
 </p>
 
 **One-click install (macOS / Linux):**
